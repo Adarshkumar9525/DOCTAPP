@@ -1,576 +1,22 @@
-
-
-
-// import React, { useContext, useEffect, useState } from "react";
-// import { AppContext } from "../context/AppContext";
-// import axios from "axios";
-// import { toast } from "react-toastify";
-// import { assets } from "../assets/assets";
-
-// const MyProfile = () => {
-//   const { userData, token, backendURL, loadUserProfileData } =
-//     useContext(AppContext);
-
-//   const [isEdit, setIsEdit] = useState(false);
-//   const [editData, setEditData] = useState(null);
-//   const [image, setImage] = useState(null);
-//   const [previewImage, setPreviewImage] = useState(null);
-
-//   /* =========================
-//      LOAD PROFILE
-//   ========================= */
-//   useEffect(() => {
-//     if (token) loadUserProfileData();
-//   }, [token]);
-
-//   /* =========================
-//      CREATE EDIT COPY
-//   ========================= */
-//   useEffect(() => {
-//     if (userData) {
-//       setEditData({
-//         ...userData,
-//         address: userData.address || { line1: "", line2: "" },
-//       });
-//     }
-//   }, [userData]);
-
-//   /* =========================
-//      IMAGE PREVIEW
-//   ========================= */
-//   useEffect(() => {
-//     if (!image) {
-//       setPreviewImage(null);
-//       return;
-//     }
-//     const url = URL.createObjectURL(image);
-//     setPreviewImage(url);
-//     return () => URL.revokeObjectURL(url);
-//   }, [image]);
-
-//   /* =========================
-//      UPDATE PROFILE
-//   ========================= */
-//   const updateUserProfile = async () => {
-//     try {
-//       const formData = new FormData();
-//       formData.append("name", editData.name);
-//       formData.append("phone", editData.phone || "");
-//       formData.append("gender", editData.gender || "");
-//       formData.append("dob", editData.dob || "");
-//       formData.append(
-//         "address",
-//         JSON.stringify(editData.address || {})
-//       );
-
-//       if (image) formData.append("image", image);
-
-//       const { data } = await axios.post(
-//         `${backendURL}/api/user/update-profile`,
-//         formData,
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-
-//       if (data.success) {
-//         toast.success("Profile updated successfully");
-//         await loadUserProfileData();
-//         setIsEdit(false);
-//         setImage(null);
-//         setPreviewImage(null);
-//       } else {
-//         toast.error(data.message);
-//       }
-//     } catch (err) {
-//       console.error(err);
-//       toast.error("Profile update failed");
-//     }
-//   };
-
-//   /* =========================
-//      GUARDS
-//   ========================= */
-//   if (!token)
-//     return (
-//       <p className="text-center mt-20 text-gray-500">
-//         Please login to view your profile
-//       </p>
-//     );
-
-//   if (!editData)
-//     return (
-//       <p className="text-center mt-20 text-gray-500">
-//         Loading profile...
-//       </p>
-//     );
-
-//   return (
-//     <div className="max-w-lg mx-auto p-6 text-sm flex flex-col gap-4">
-
-//       {/* PROFILE IMAGE */}
-//       <label className="relative mx-auto cursor-pointer">
-//         <img
-//           className="w-32 h-32 rounded-full object-cover"
-//           src={
-//             previewImage ||
-//             editData.image ||
-//             assets.profile_placeholder
-//           }
-//           alt="Profile"
-//         />
-
-//         {isEdit && (
-//           <>
-//             <img
-//               src={assets.upload_icon}
-//               className="w-8 absolute bottom-2 right-2"
-//               alt="Upload"
-//             />
-//             <input
-//               type="file"
-//               hidden
-//               accept="image/*"
-//               onChange={(e) => setImage(e.target.files[0])}
-//             />
-//           </>
-//         )}
-//       </label>
-
-//       {/* NAME */}
-//       {isEdit ? (
-//         <input
-//           className="text-2xl font-medium text-center border p-2 rounded"
-//           value={editData.name}
-//           onChange={(e) =>
-//             setEditData({ ...editData, name: e.target.value })
-//           }
-//         />
-//       ) : (
-//         <h2 className="text-2xl font-semibold text-center">
-//           {editData.name}
-//         </h2>
-//       )}
-
-//       {/* CONTACT INFO */}
-//       <div className="text-center text-gray-600 space-y-1">
-//         <p>Email: {editData.email}</p>
-
-//         {isEdit ? (
-//           <input
-//             className="border p-2 rounded w-full"
-//             placeholder="Phone"
-//             value={editData.phone || ""}
-//             onChange={(e) =>
-//               setEditData({ ...editData, phone: e.target.value })
-//             }
-//           />
-//         ) : (
-//           <p>Phone: {editData.phone || "Not added"}</p>
-//         )}
-//       </div>
-
-//       {/* BASIC INFO */}
-//       <div className="text-center text-gray-600 space-y-1">
-//         {isEdit ? (
-//           <>
-//             <select
-//               className="border p-2 rounded w-full"
-//               value={editData.gender || ""}
-//               onChange={(e) =>
-//                 setEditData({ ...editData, gender: e.target.value })
-//               }
-//             >
-//               <option value="">Select Gender</option>
-//               <option value="Male">Male</option>
-//               <option value="Female">Female</option>
-//               <option value="Other">Other</option>
-//             </select>
-
-//             <input
-//               type="date"
-//               className="border p-2 rounded w-full"
-//               value={editData.dob || ""}
-//               onChange={(e) =>
-//                 setEditData({ ...editData, dob: e.target.value })
-//               }
-//             />
-//           </>
-//         ) : (
-//           <>
-//             <p>Gender: {editData.gender || "Not specified"}</p>
-//             <p>DOB: {editData.dob || "Not specified"}</p>
-//           </>
-//         )}
-//       </div>
-
-//       {/* ADDRESS */}
-//       <div className="text-center text-gray-600 space-y-1">
-//         {isEdit ? (
-//           <>
-//             <input
-//               className="border p-2 rounded w-full"
-//               placeholder="Address line 1"
-//               value={editData.address.line1}
-//               onChange={(e) =>
-//                 setEditData({
-//                   ...editData,
-//                   address: {
-//                     ...editData.address,
-//                     line1: e.target.value,
-//                   },
-//                 })
-//               }
-//             />
-//             <input
-//               className="border p-2 rounded w-full"
-//               placeholder="Address line 2"
-//               value={editData.address.line2}
-//               onChange={(e) =>
-//                 setEditData({
-//                   ...editData,
-//                   address: {
-//                     ...editData.address,
-//                     line2: e.target.value,
-//                   },
-//                 })
-//               }
-//             />
-//           </>
-//         ) : (
-//           <>
-//             <p>{editData.address.line1}</p>
-//             <p>{editData.address.line2}</p>
-//           </>
-//         )}
-//       </div>
-
-//       {/* BUTTONS */}
-//       <div className="flex justify-center gap-4 mt-6">
-//         {isEdit ? (
-//           <>
-//             <button
-//               onClick={updateUserProfile}
-//               className="bg-blue-500 text-white px-6 py-2 rounded"
-//             >
-//               Save
-//             </button>
-//             <button
-//               onClick={() => {
-//                 setIsEdit(false);
-//                 setEditData({
-//                   ...userData,
-//                   address: userData.address || {
-//                     line1: "",
-//                     line2: "",
-//                   },
-//                 });
-//                 setImage(null);
-//                 setPreviewImage(null);
-//               }}
-//               className="bg-gray-400 text-white px-6 py-2 rounded"
-//             >
-//               Cancel
-//             </button>
-//           </>
-//         ) : (
-//           <button
-//             onClick={() => setIsEdit(true)}
-//             className="bg-gray-500 text-white px-6 py-2 rounded"
-//           >
-//             Edit Profile
-//           </button>
-//         )}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default MyProfile;
-
-// import React, { useContext, useEffect, useState } from "react";
-// import { AppContext } from "../context/AppContext";
-// import axios from "axios";
-// import { toast } from "react-toastify";
-// import { assets } from "../assets/assets";
-
-// const MyProfile = () => {
-//   // ⭐ FIXED backendUrl (small l)
-//   const { userData, token, backendUrl, loadUserProfileData } =
-//     useContext(AppContext);
-
-//   const [isEdit, setIsEdit] = useState(false);
-//   const [editData, setEditData] = useState(null);
-//   const [image, setImage] = useState(null);
-//   const [previewImage, setPreviewImage] = useState(null);
-
-//   /* =========================
-//      LOAD PROFILE
-//   ========================= */
-//   useEffect(() => {
-//     if (token) loadUserProfileData();
-//   }, [token]);
-
-//   /* =========================
-//      CREATE EDIT COPY
-//   ========================= */
-//   useEffect(() => {
-//     if (userData) {
-//       setEditData({
-//         ...userData,
-//         address: userData.address || { line1: "", line2: "" },
-//       });
-//     }
-//   }, [userData]);
-
-//   /* =========================
-//      IMAGE PREVIEW
-//   ========================= */
-//   useEffect(() => {
-//     if (!image) {
-//       setPreviewImage(null);
-//       return;
-//     }
-//     const url = URL.createObjectURL(image);
-//     setPreviewImage(url);
-//     return () => URL.revokeObjectURL(url);
-//   }, [image]);
-
-//   /* =========================
-//      UPDATE PROFILE API
-//   ========================= */
-//   const updateUserProfile = async () => {
-//     try {
-//       const formData = new FormData();
-//       formData.append("name", editData.name);
-//       formData.append("phone", editData.phone || "");
-//       formData.append("gender", editData.gender || "");
-//       formData.append("dob", editData.dob || "");
-//       formData.append("address", JSON.stringify(editData.address || {}));
-
-//       if (image) formData.append("image", image);
-
-//       const { data } = await axios.post(
-//         `${backendUrl}/api/user/update-profile`,
-//         formData,
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-
-//       if (data.success) {
-//         toast.success("Profile updated successfully");
-//         await loadUserProfileData();
-//         setIsEdit(false);
-//         setImage(null);
-//         setPreviewImage(null);
-//       } else {
-//         toast.error(data.message);
-//       }
-//     } catch (err) {
-//       console.error(err);
-//       toast.error("Profile update failed");
-//     }
-//   };
-
-//   /* =========================
-//      GUARDS
-//   ========================= */
-//   if (!token)
-//     return (
-//       <p className="text-center mt-20 text-gray-500">
-//         Please login to view your profile
-//       </p>
-//     );
-
-//   if (!editData)
-//     return (
-//       <p className="text-center mt-20 text-gray-500">
-//         Loading profile...
-//       </p>
-//     );
-
-//   return (
-//     <div className="max-w-lg mx-auto p-6 text-sm flex flex-col gap-4">
-
-//       {/* PROFILE IMAGE */}
-//       <label className="relative mx-auto cursor-pointer">
-//         <img
-//           className="w-32 h-32 rounded-full object-cover"
-//           src={
-//             previewImage ||
-//             editData.image ||
-//             assets.profile_placeholder
-//           }
-//           alt="Profile"
-//         />
-
-//         {isEdit && (
-//           <>
-//             <img
-//               src={assets.upload_icon}
-//               className="w-8 absolute bottom-2 right-2"
-//               alt="Upload"
-//             />
-//             <input
-//               type="file"
-//               hidden
-//               accept="image/*"
-//               onChange={(e) => setImage(e.target.files[0])}
-//             />
-//           </>
-//         )}
-//       </label>
-
-//       {/* NAME */}
-//       {isEdit ? (
-//         <input
-//           className="text-2xl font-medium text-center border p-2 rounded"
-//           value={editData.name}
-//           onChange={(e) =>
-//             setEditData({ ...editData, name: e.target.value })
-//           }
-//         />
-//       ) : (
-//         <h2 className="text-2xl font-semibold text-center">
-//           {editData.name}
-//         </h2>
-//       )}
-
-//       {/* EMAIL + PHONE */}
-//       <div className="text-center text-gray-600 space-y-1">
-//         <p>Email: {editData.email}</p>
-
-//         {isEdit ? (
-//           <input
-//             className="border p-2 rounded w-full"
-//             placeholder="Phone"
-//             value={editData.phone || ""}
-//             onChange={(e) =>
-//               setEditData({ ...editData, phone: e.target.value })
-//             }
-//           />
-//         ) : (
-//           <p>Phone: {editData.phone || "Not added"}</p>
-//         )}
-//       </div>
-
-//       {/* GENDER + DOB */}
-//       <div className="text-center text-gray-600 space-y-1">
-//         {isEdit ? (
-//           <>
-//             <select
-//               className="border p-2 rounded w-full"
-//               value={editData.gender || ""}
-//               onChange={(e) =>
-//                 setEditData({ ...editData, gender: e.target.value })
-//               }
-//             >
-//               <option value="">Select Gender</option>
-//               <option value="Male">Male</option>
-//               <option value="Female">Female</option>
-//               <option value="Other">Other</option>
-//             </select>
-
-//             <input
-//               type="date"
-//               className="border p-2 rounded w-full"
-//               value={editData.dob || ""}
-//               onChange={(e) =>
-//                 setEditData({ ...editData, dob: e.target.value })
-//               }
-//             />
-//           </>
-//         ) : (
-//           <>
-//             <p>Gender: {editData.gender || "Not specified"}</p>
-//             <p>DOB: {editData.dob || "Not specified"}</p>
-//           </>
-//         )}
-//       </div>
-
-//       {/* ADDRESS */}
-//       <div className="text-center text-gray-600 space-y-1">
-//         {isEdit ? (
-//           <>
-//             <input
-//               className="border p-2 rounded w-full"
-//               placeholder="Address line 1"
-//               value={editData.address.line1}
-//               onChange={(e) =>
-//                 setEditData({
-//                   ...editData,
-//                   address: { ...editData.address, line1: e.target.value },
-//                 })
-//               }
-//             />
-//             <input
-//               className="border p-2 rounded w-full"
-//               placeholder="Address line 2"
-//               value={editData.address.line2}
-//               onChange={(e) =>
-//                 setEditData({
-//                   ...editData,
-//                   address: { ...editData.address, line2: e.target.value },
-//                 })
-//               }
-//             />
-//           </>
-//         ) : (
-//           <>
-//             <p>{editData.address.line1}</p>
-//             <p>{editData.address.line2}</p>
-//           </>
-//         )}
-//       </div>
-
-//       {/* BUTTONS */}
-//       <div className="flex justify-center gap-4 mt-6">
-//         {isEdit ? (
-//           <>
-//             <button
-//               onClick={updateUserProfile}
-//               className="bg-blue-500 text-white px-6 py-2 rounded"
-//             >
-//               Save
-//             </button>
-
-//             <button
-//               onClick={() => {
-//                 setIsEdit(false);
-//                 setEditData({
-//                   ...userData,
-//                   address: userData.address || { line1: "", line2: "" },
-//                 });
-//                 setImage(null);
-//                 setPreviewImage(null);
-//               }}
-//               className="bg-gray-400 text-white px-6 py-2 rounded"
-//             >
-//               Cancel
-//             </button>
-//           </>
-//         ) : (
-//           <button
-//             onClick={() => setIsEdit(true)}
-//             className="bg-gray-500 text-white px-6 py-2 rounded"
-//           >
-//             Edit Profile
-//           </button>
-//         )}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default MyProfile;
-
-
 import React, { useContext, useEffect, useState } from "react";
 import { AppContext } from "../context/AppContext";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { assets } from "../assets/assets";
+import { motion } from "framer-motion";
+import { 
+  User, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  Calendar, 
+  Camera, 
+  Edit3, 
+  Save, 
+  X, 
+  CheckCircle2,
+  ShieldCheck
+} from "lucide-react";
 
 const MyProfile = () => {
   const { userData, token, backendUrl, loadUserProfileData } =
@@ -580,6 +26,7 @@ const MyProfile = () => {
   const [editData, setEditData] = useState(null);
   const [image, setImage] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (token) loadUserProfileData();
@@ -602,13 +49,14 @@ const MyProfile = () => {
   }, [image]);
 
   const updateUserProfile = async () => {
+    setLoading(true);
     try {
       const formData = new FormData();
       formData.append("name", editData.name);
       formData.append("phone", editData.phone || "");
       formData.append("gender", editData.gender || "");
       formData.append("dob", editData.dob || "");
-      formData.append("address", JSON.stringify(editData.address));
+      formData.append("address", JSON.stringify(editData.address || { line1: "", line2: "" }));
       if (image) formData.append("image", image);
 
       const { data } = await axios.post(
@@ -618,159 +66,258 @@ const MyProfile = () => {
       );
 
       if (data.success) {
-        toast.success("Profile updated");
-        loadUserProfileData();
+        toast.success("Profile updated successfully");
+        await loadUserProfileData();
         setIsEdit(false);
+        setImage(null);
+      } else {
+        toast.error(data.message);
       }
     } catch (err) {
-      toast.error("Update failed");
+      toast.error("Profile update failed");
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (!editData) return null;
+  if (!editData) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-5xl mx-auto mt-10 px-6">
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4 }}
+      className="max-w-4xl mx-auto space-y-8"
+    >
+      {/* Header Profile Card */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* PROFILE TOP */}
-      <div className="flex gap-10 items-center">
-        <label className="relative cursor-pointer">
-          <img
-            src={previewImage || editData.image || assets.profile_placeholder}
-            className="w-40 h-40 rounded-xl object-cover"
-          />
-          {isEdit && (
-            <input
-              type="file"
-              hidden
-              accept="image/*"
-              onChange={(e) => setImage(e.target.files[0])}
-            />
-          )}
-        </label>
+        <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left z-10 w-full">
+          {/* Avatar Upload Dropzone */}
+          <label className="relative cursor-pointer group flex-shrink-0">
+            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden border-4 border-white shadow-md bg-slate-100 relative">
+              <img
+                src={previewImage || editData.image || assets.profile_placeholder}
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+              {isEdit && (
+                <div className="absolute inset-0 bg-slate-900/60 flex flex-col items-center justify-center text-white transition-opacity group-hover:opacity-100">
+                  <Camera className="w-6 h-6 mb-1" />
+                  <span className="text-[10px] font-bold">Change Photo</span>
+                </div>
+              )}
+            </div>
+            {isEdit && (
+              <input
+                type="file"
+                hidden
+                accept="image/*"
+                onChange={(e) => setImage(e.target.files[0])}
+              />
+            )}
+          </label>
 
-        {isEdit ? (
-          <input
-            className="text-4xl font-semibold border-b outline-none"
-            value={editData.name}
-            onChange={(e)=>setEditData({...editData,name:e.target.value})}
-          />
-        ) : (
-          <h1 className="text-4xl font-semibold">{editData.name}</h1>
-        )}
-      </div>
+          <div className="space-y-1.5 flex-1">
+            <div className="flex items-center justify-center sm:justify-start gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md inline-flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Verified Patient Account
+              </span>
+            </div>
 
-      <hr className="my-8"/>
+            {isEdit ? (
+              <input
+                type="text"
+                className="text-2xl sm:text-3xl font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 w-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                value={editData.name}
+                onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+              />
+            ) : (
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                {editData.name}
+              </h1>
+            )}
 
-      {/* CONTACT INFO */}
-      <p className="text-blue-700 underline font-medium">
-        CONTACT INFORMATION
-      </p>
-
-      <div className="mt-4 space-y-4">
-        <div className="flex gap-10">
-          <p className="w-40 font-medium">Email id:</p>
-          <p className="text-blue-600">{editData.email}</p>
+            <p className="text-slate-500 text-sm flex items-center justify-center sm:justify-start gap-1.5">
+              <Mail className="w-4 h-4 text-slate-400" />
+              <span>{editData.email}</span>
+            </p>
+          </div>
         </div>
 
-        <div className="flex gap-10">
-          <p className="w-40 font-medium">Phone:</p>
+        {/* Edit / Save Action Toggle Button */}
+        <div className="z-10 flex-shrink-0 w-full sm:w-auto">
           {isEdit ? (
-            <input
-              className="border px-2 py-1"
-              value={editData.phone || ""}
-              onChange={(e)=>setEditData({...editData,phone:e.target.value})}
-            />
-          ) : (
-            <p>{editData.phone}</p>
-          )}
-        </div>
-
-        <div className="flex gap-10">
-          <p className="w-40 font-medium">Address:</p>
-          {isEdit ? (
-            <div className="flex flex-col gap-2">
-              <input
-                className="border px-2 py-1"
-                placeholder="Line 1"
-                value={editData.address.line1}
-                onChange={(e)=>setEditData({...editData,address:{...editData.address,line1:e.target.value}})}
-              />
-              <input
-                className="border px-2 py-1"
-                placeholder="Line 2"
-                value={editData.address.line2}
-                onChange={(e)=>setEditData({...editData,address:{...editData.address,line2:e.target.value}})}
-              />
+            <div className="flex items-center gap-2">
+              <button
+                onClick={updateUserProfile}
+                disabled={loading}
+                className="flex-1 sm:flex-none glass-button text-white font-bold text-xs px-6 py-3 rounded-2xl flex items-center justify-center gap-2 shadow-md"
+              >
+                <Save className="w-4 h-4" />
+                <span>{loading ? "Saving..." : "Save Profile"}</span>
+              </button>
+              <button
+                onClick={() => {
+                  setIsEdit(false);
+                  setEditData({ ...userData, address: userData.address || { line1: "", line2: "" } });
+                  setImage(null);
+                }}
+                className="px-4 py-3 rounded-2xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
           ) : (
-            <div>
-              <p>{editData.address.line1}</p>
-              <p>{editData.address.line2}</p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* BASIC INFO */}
-      <p className="text-blue-700 underline font-medium mt-10">
-        BASIC INFORMATION
-      </p>
-
-      <div className="mt-4 space-y-4">
-        <div className="flex gap-10">
-          <p className="w-40 font-medium">Gender:</p>
-          {isEdit ? (
-            <select
-              value={editData.gender}
-              onChange={(e)=>setEditData({...editData,gender:e.target.value})}
-              className="border px-2 py-1"
+            <button
+              onClick={() => setIsEdit(true)}
+              className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-6 py-3 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all"
             >
-              <option value="">Not Selected</option>
-              <option>Male</option>
-              <option>Female</option>
-              <option>Other</option>
-            </select>
-          ) : (
-            <p>{editData.gender}</p>
-          )}
-        </div>
-
-        <div className="flex gap-10">
-          <p className="w-40 font-medium">Birthday:</p>
-          {isEdit ? (
-            <input
-              type="date"
-              className="border px-2 py-1"
-              value={editData.dob || ""}
-              onChange={(e)=>setEditData({...editData,dob:e.target.value})}
-            />
-          ) : (
-            <p>{editData.dob}</p>
+              <Edit3 className="w-4 h-4" />
+              <span>Edit Profile</span>
+            </button>
           )}
         </div>
       </div>
 
-      {/* BUTTON */}
-      <div className="mt-10">
-        {isEdit ? (
-          <button
-            onClick={updateUserProfile}
-            className="border border-blue-500 text-blue-600 px-10 py-3 rounded-full hover:bg-blue-500 hover:text-white transition"
-          >
-            Save information
-          </button>
-        ) : (
-          <button
-            onClick={()=>setIsEdit(true)}
-            className="border border-blue-500 text-blue-600 px-10 py-3 rounded-full hover:bg-blue-500 hover:text-white transition"
-          >
-            Edit Profile
-          </button>
-        )}
-      </div>
+      {/* Grid of Profile Information Sections */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        {/* Contact Information Card */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <Phone className="w-4 h-4 text-indigo-600" />
+            Contact Information
+          </h2>
 
-    </div>
+          <div className="space-y-4 text-sm text-left">
+            <div>
+              <span className="text-xs font-semibold text-slate-400 block mb-1">Email Address</span>
+              <p className="font-semibold text-slate-800 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                {editData.email}
+              </p>
+            </div>
+
+            <div>
+              <span className="text-xs font-semibold text-slate-400 block mb-1">Phone Number</span>
+              {isEdit ? (
+                <input
+                  type="text"
+                  placeholder="+91 Phone number"
+                  className="w-full bg-slate-50 border border-slate-300 p-3 rounded-2xl font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  value={editData.phone || ""}
+                  onChange={(e) => setEditData({ ...editData, phone: e.target.value })}
+                />
+              ) : (
+                <p className="font-semibold text-slate-800 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                  {editData.phone || "Not provided"}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Personal Details Card */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <User className="w-4 h-4 text-indigo-600" />
+            Personal Details
+          </h2>
+
+          <div className="space-y-4 text-sm text-left">
+            <div>
+              <span className="text-xs font-semibold text-slate-400 block mb-1">Gender</span>
+              {isEdit ? (
+                <select
+                  className="w-full bg-slate-50 border border-slate-300 p-3 rounded-2xl font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  value={editData.gender || ""}
+                  onChange={(e) => setEditData({ ...editData, gender: e.target.value })}
+                >
+                  <option value="">Not Selected</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              ) : (
+                <p className="font-semibold text-slate-800 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                  {editData.gender || "Not specified"}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <span className="text-xs font-semibold text-slate-400 block mb-1">Date of Birth</span>
+              {isEdit ? (
+                <input
+                  type="date"
+                  className="w-full bg-slate-50 border border-slate-300 p-3 rounded-2xl font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  value={editData.dob || ""}
+                  onChange={(e) => setEditData({ ...editData, dob: e.target.value })}
+                />
+              ) : (
+                <p className="font-semibold text-slate-800 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                  {editData.dob || "Not specified"}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Address Card */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4 md:col-span-2">
+          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-indigo-600" />
+            Residential Address
+          </h2>
+
+          <div className="space-y-3 text-sm text-left">
+            {isEdit ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  placeholder="Address Line 1"
+                  className="w-full bg-slate-50 border border-slate-300 p-3 rounded-2xl font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  value={editData.address?.line1 || ""}
+                  onChange={(e) =>
+                    setEditData({
+                      ...editData,
+                      address: { ...editData.address, line1: e.target.value },
+                    })
+                  }
+                />
+                <input
+                  type="text"
+                  placeholder="Address Line 2"
+                  className="w-full bg-slate-50 border border-slate-300 p-3 rounded-2xl font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  value={editData.address?.line2 || ""}
+                  onChange={(e) =>
+                    setEditData({
+                      ...editData,
+                      address: { ...editData.address, line2: e.target.value },
+                    })
+                  }
+                />
+              </div>
+            ) : (
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 font-semibold text-slate-800">
+                <p>{editData.address?.line1 || "No street address provided"}</p>
+                <p className="text-slate-500 text-xs mt-0.5">{editData.address?.line2}</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+      </div>
+    </motion.div>
   );
 };
 

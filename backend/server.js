@@ -1,5 +1,3 @@
-
-
 import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
@@ -8,11 +6,11 @@ import connectCloudinary from './config/cloudinary.js';
 import adminRouter from './routes/adminRouter.js';
 import doctorRouter from "./routes/doctorRouter.js";
 import userRouter from './routes/userRouter.js';
+import aiRouter from './routes/aiRoutes.js';
 
+console.log("JWT_SECRET =", process.env.JWT_SECRET);
 
 const app = express();
-
-// Correct PORT env variable
 const port = process.env.PORT || 4000;
 
 // Connect Database and Cloudinary
@@ -27,12 +25,7 @@ app.use(cors());
 app.use('/api/admin', adminRouter);
 app.use('/api/doctor', doctorRouter);
 app.use('/api/user', userRouter);
-
-
-// app.get("/api/user/get-profile", (req,res)=>{
-//   res.send("DIRECT ROUTE WORKING");
-// });
-
+app.use('/api/ai', aiRouter);
 
 // Root route
 app.get('/', (req, res) => {

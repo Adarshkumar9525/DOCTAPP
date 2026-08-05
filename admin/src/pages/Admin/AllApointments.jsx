@@ -1,84 +1,9 @@
-
-
-
-// import React, { useContext, useEffect } from 'react'
-// import { AdminContext } from '../../context/AdminContext'
-// import { assets } from '../../assets_admin/assets';
-
-// const AllApointments = () => {
-
-//   const { token, appointments, getAllAppointments, currency } = useContext(AdminContext);
-
-//   const calculateAge = (dob) => {
-//     if (!dob) return "-";
-//     const today = new Date();
-//     const birthDate = new Date(dob);
-//     return today.getFullYear() - birthDate.getFullYear();
-//   };
-
-//   useEffect(() => {
-//     if (token) {
-//       getAllAppointments();
-//     }
-//   }, [token]);
-
-//   return (
-//     <div className='w-full max-w-6xl m-5'>
-//       <p className='mb-3 text-lg font-medium'>All Appointments</p>
-
-//       <div className='bg-white rounded text-sm max-h-[80vh] min-h-[60vh] overflow-y-scroll'>
-
-//         <div className='hidden sm:grid sm:grid-cols-[0.5fr_3fr_1fr_3fr_3fr_1fr_1fr] py-3 px-6 border-b font-medium'>
-
-//           <p>#</p>
-//           <p>Patient</p>
-//           <p>Age</p>
-//           <p>Date & Time</p>
-//           <p>Doctor</p>
-//           <p>Fees</p>
-//           <p>Action</p>
-//         </div>
-
-//         {appointments.map((item, index) => (
-//           <div
-//             key={index}
-//             className='flex flex-wrap justify-between max-sm:gap-2 sm:grid sm:grid-cols-[0.5fr_3fr_1fr_3fr_3fr_1fr] items-center text-gray-500 py-3 px-6 border-b hover:bg-gray-50'
-//           >
-//             <p className='max-sm:hidden'>{index + 1}</p>
-
-//             <div className='flex items-center gap-2'>
-//               <img className='w-8 rounded-full' src={item.userData?.image} alt="" />
-//               <p>{item.userData?.name}</p>
-//             </div>
-
-//             <p>{calculateAge(item.userData?.dob)}</p>
-
-//             <p>{item.slotDate} | {item.slotTime}</p>
-
-//             <div className='flex items-center gap-2'>
-//               <img className='w-8 rounded-full' src={item.docData?.image} alt="" />
-//               <p>{item.docData?.name}</p>
-//             </div>
-
-//             <p>{currency}{item.amount}</p>
-//             <img className='w-10 cursor-pointer' src={assets.cancel_icon} alt="" />
-//           </div>
-//         ))}
-
-//       </div>
-//     </div>
-//   )
-// }
-
-// export default AllApointments
-
-
-import React, { useContext, useEffect } from 'react'
-import { AdminContext } from '../../context/AdminContext'
-import { assets } from '../../assets_admin/assets'
+import React, { useContext, useEffect } from 'react';
+import { AdminContext } from '../../context/AdminContext';
+import { motion } from 'framer-motion';
+import { Calendar, Clock, XCircle, User } from 'lucide-react';
 
 const AllApointments = () => {
-
   const { token, appointments, getAllAppointments, currency, cancelAppointment } = useContext(AdminContext);
 
   const calculateAge = (dob) => {
@@ -95,60 +20,116 @@ const AllApointments = () => {
   }, [token]);
 
   return (
-    <div className='w-full max-w-6xl m-5'>
-      <p className='mb-3 text-lg font-medium'>All Appointments</p>
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6 max-w-7xl mx-auto text-left"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <Calendar className="w-7 h-7 text-indigo-600" />
+            All Patient Appointments
+          </h1>
+          <p className="text-slate-500 text-sm mt-1">
+            Global management view of all booked consultations across all registered doctors.
+          </p>
+        </div>
+        <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-full border border-indigo-100 self-start sm:self-auto">
+          Total Bookings: {appointments.length}
+        </span>
+      </div>
 
-      <div className='bg-white rounded text-sm max-h-[80vh] min-h-[60vh] overflow-y-scroll'>
-
-        {/* Header */}
-        <div className='hidden sm:grid sm:grid-cols-[0.5fr_3fr_1fr_3fr_3fr_1fr_1fr] py-3 px-6 border-b font-medium'>
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        
+        {/* Table Header */}
+        <div className="hidden sm:grid sm:grid-cols-[0.5fr_2.5fr_1fr_2.5fr_2.5fr_1fr_1fr] py-4 px-6 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
           <p>#</p>
           <p>Patient</p>
           <p>Age</p>
           <p>Date & Time</p>
           <p>Doctor</p>
           <p>Fees</p>
-          <p>Action</p>
+          <p className="text-right">Action</p>
         </div>
 
         {/* Rows */}
-        {appointments.map((item, index) => (
-          <div
-            key={index}
-            className='flex flex-wrap justify-between max-sm:gap-2 sm:grid sm:grid-cols-[0.5fr_3fr_1fr_3fr_3fr_1fr_1fr] items-center text-gray-500 py-3 px-6 border-b hover:bg-gray-50'
-          >
-            <p className='max-sm:hidden'>{index + 1}</p>
+        <div className="divide-y divide-slate-100">
+          {appointments.length === 0 ? (
+            <div className="p-12 text-center text-slate-500 text-sm">No appointments scheduled</div>
+          ) : (
+            appointments.map((item, index) => (
+              <div
+                key={item._id || index}
+                className="flex flex-col sm:grid sm:grid-cols-[0.5fr_2.5fr_1fr_2.5fr_2.5fr_1fr_1fr] items-start sm:items-center p-4 sm:px-6 hover:bg-slate-50/80 transition-colors text-sm text-slate-700 gap-3 sm:gap-0"
+              >
+                <p className="font-bold text-slate-400 max-sm:hidden">{index + 1}</p>
 
-            <div className='flex items-center gap-2'>
-              <img className='w-8 rounded-full' src={item.userData?.image} alt="" />
-              <p>{item.userData?.name}</p>
-            </div>
+                {/* Patient */}
+                <div className="flex items-center gap-3">
+                  <img
+                    className="w-9 h-9 rounded-xl object-cover border border-slate-200 bg-slate-100"
+                    src={item.userData?.image}
+                    alt=""
+                  />
+                  <div>
+                    <p className="font-bold text-slate-900">{item.userData?.name || "Patient"}</p>
+                  </div>
+                </div>
 
-            <p>{calculateAge(item.userData?.dob)}</p>
+                <p className="text-xs font-semibold text-slate-600">
+                  <span className="sm:hidden text-slate-400 font-normal">Age: </span>
+                  {calculateAge(item.userData?.dob)}
+                </p>
 
-            <p>{item.slotDate} | {item.slotTime}</p>
+                <p className="text-xs font-medium text-slate-600">
+                  {item.slotDate} | <span className="font-bold text-indigo-600">{item.slotTime}</span>
+                </p>
 
-            <div className='flex items-center gap-2'>
-              <img className='w-8 rounded-full' src={item.docData?.image} alt="" />
-              <p>{item.docData?.name}</p>
-            </div>
+                {/* Doctor */}
+                <div className="flex items-center gap-3">
+                  <img
+                    className="w-9 h-9 rounded-xl object-cover border border-slate-200 bg-slate-100"
+                    src={item.docData?.image}
+                    alt=""
+                  />
+                  <div>
+                    <p className="font-bold text-slate-900 text-xs">{item.docData?.name}</p>
+                    <p className="text-[10px] font-semibold text-indigo-600">{item.docData?.speciality}</p>
+                  </div>
+                </div>
 
-            <p>{currency}{item.amount}</p>
-               {
-                item.cancelled ? 
-                <p className='text-red-400 text-xs font-medium'>Cancelled</p> :
-                <img onClick={()=>cancelAppointment(item._id)}
-              className='w-10 cursor-pointer'
-              src={assets.cancel_icon}
-              alt="cancel"
-            />
-               }
-          </div>
-        ))}
+                <p className="font-extrabold text-slate-900 text-sm">
+                  {currency || "₹"}{item.amount}
+                </p>
+
+                {/* Action */}
+                <div className="sm:text-right w-full sm:w-auto">
+                  {item.cancelled ? (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                      Cancelled
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => cancelAppointment(item._id)}
+                      className="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors inline-flex items-center gap-1 text-xs font-bold"
+                      title="Cancel Appointment"
+                    >
+                      <XCircle className="w-5 h-5" />
+                      <span className="sm:hidden">Cancel</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
 
       </div>
-    </div>
-  )
-}
+    </motion.div>
+  );
+};
 
-export default AllApointments
+export default AllApointments;

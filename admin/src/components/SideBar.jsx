@@ -1,68 +1,62 @@
-
-import React, { useContext } from 'react'
-import { NavLink } from 'react-router-dom'
-import { AdminContext } from '../context/AdminContext'
-import { assets } from '../assets_admin/assets'
+import React, { useContext } from 'react';
+import { NavLink } from 'react-router-dom';
+import { AdminContext } from '../context/AdminContext';
 import { DoctorContext } from '../context/DoctorContext';
-
-
+import { 
+  LayoutDashboard, 
+  Calendar, 
+  UserPlus, 
+  Users, 
+  User 
+} from 'lucide-react';
 
 const SideBar = () => {
+  const { token } = useContext(AdminContext);
+  const { dToken } = useContext(DoctorContext);
 
-  const { token } = useContext(AdminContext)
-  const {dToken} = useContext(DoctorContext)
-  // if (!token) return null
+  const adminNavItems = [
+    { path: '/admin-dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/admin/all-appointments', label: 'Appointments', icon: Calendar },
+    { path: '/admin/add-doctor', label: 'Add Doctor', icon: UserPlus },
+    { path: '/admin/doctor-list', label: 'Doctor List', icon: Users },
+  ];
+
+  const doctorNavItems = [
+    { path: '/doctor-dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/doctor-appointment', label: 'Appointments', icon: Calendar },
+    { path: '/doctor-profile', label: 'Profile', icon: User },
+  ];
+
+  const currentNavItems = token ? adminNavItems : dToken ? doctorNavItems : [];
+
+  if (currentNavItems.length === 0) return null;
 
   return (
-    <div className=" border-r min-h-screen bg-white">
-        {  token && 
-      <ul className="mt-5 text-[#515151]">
+    <aside className="sticky top-20 h-[calc(100vh-80px)] glass-sidebar w-16 md:w-64 flex-shrink-0 p-3 sm:p-4 space-y-2">
+      <div className="space-y-1">
+        {currentNavItems.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            className={({ isActive }) =>
+              `flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all duration-300 ${
+                isActive
+                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/25"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <item.icon className={`w-5 h-5 flex-shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
+                <span className="hidden md:block truncate">{item.label}</span>
+              </>
+            )}
+          </NavLink>
+        ))}
+      </div>
+    </aside>
+  );
+};
 
-        <NavLink to="/admin-dashboard" className={({ isActive }) => `flex items-center gap-3 p-2.5 px-3 md:px-9 md:min-w-72 cursor-pointer rounded hover:bg-indigo-50 ${isActive ? 'bg-indigo-100 border-r-4 border-[#5F6FFF]' : ''}`}>
-          <img src={assets.home_icon} className="w-5" />
-          <p className='hidden md:block'>Dashboard</p>
-        </NavLink>
-
-        <NavLink to="/admin/all-appointments" className={({ isActive }) => `flex items-center gap-3 p-2.5 px-3 md:px-9 md:min-w-72 cursor-pointer rounded hover:bg-indigo-50 ${isActive ? 'bg-indigo-100 border-r-4 border-[#5F6FFF]' : ''}`}>
-          <img src={assets.appointment_icon} className="w-5" />
-          <p className='hidden md:block'>Appointments</p>
-        </NavLink>
-
-        <NavLink to="/admin/add-doctor" className={({ isActive }) => `flex items-center gap-3 p-2.5 px-3 md:px-9 md:min-w-72 cursor-pointer rounded hover:bg-indigo-50 ${isActive ? 'bg-indigo-100 border-r-4 border-[#5F6FFF]' : ''}`}>
-          <img src={assets.add_icon} className="w-5" />
-          <p  className='hidden md:block'>Add Doctor</p>
-        </NavLink>
-
-        <NavLink to="/admin/doctor-list" className={({ isActive }) => `flex items-center gap-3 p-2.5 px-3 md:px-9 md:min-w-72 cursor-pointer rounded hover:bg-indigo-50 ${isActive ? 'bg-indigo-100 border-r-4 border-[#5F6FFF]' : ''}`}>
-          <img src={assets.people_icon} className="w-5" />
-          <p className='hidden md:block'>Doctor List</p>
-        </NavLink>
-
-      </ul>
-      }
-
-      {  dToken && 
-      <ul className="mt-5 text-[#515151]">
-
-        <NavLink to="/doctor-dashboard" className={({ isActive }) => `flex items-center gap-3 p-2.5 px-3 md:px-9 md:min-w-72 cursor-pointer rounded hover:bg-indigo-50 ${isActive ? 'bg-indigo-100 border-r-4 border-[#5F6FFF]' : ''}`}>
-          <img src={assets.home_icon} className="w-5" />
-          <p className='hidden md:block'>Dashboard</p>
-        </NavLink>
-
-        <NavLink to="/doctor-appointment" className={({ isActive }) => `flex items-center gap-3 p-2.5 px-3 md:px-9 md:min-w-72 cursor-pointer rounded hover:bg-indigo-50 ${isActive ? 'bg-indigo-100 border-r-4 border-[#5F6FFF]' : ''}`}>
-          <img src={assets.appointment_icon} className="w-5" />
-          <p  className='hidden md:block'>Appointments</p>
-        </NavLink>
-
-        <NavLink to="/doctor-profile" className={({ isActive }) => `flex items-center gap-3 p-2.5 px-3 md:px-9 md:min-w-72 cursor-pointer rounded hover:bg-indigo-50 ${isActive ? 'bg-indigo-100 border-r-4 border-[#5F6FFF]' : ''}`}>
-          <img src={assets.people_icon} className="w-5" />
-          <p className='hidden md:block'>Profile</p>
-        </NavLink>
-
-      </ul>
-      }
-    </div>
-  )
-}
-
-export default SideBar
+export default SideBar;

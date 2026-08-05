@@ -1,417 +1,50 @@
-// import React from 'react'
-// import { useContext } from 'react'
-// import { DoctorContext } from '../../context/DoctorContext'
-
-// const DoctorProfile = () => {
-
-//   const {dToken, profileData, setProfileData,getProfileData} = useContext(DoctorContext);
-//   const {currency, backendUrl} = useContext(AppContext);  
-//   useEffect(() => {
-//     if (dToken) {
-//       getProfileData();
-//     }
-//   }, [dToken]);
-//   return (
-//     <div>
-//       <div>
-//         <div>
-//           <img src= {profileData.image} alt="" />
-
-//         </div>
-//          {/* doc info name degree experience */}
-//           <p>{profileData.name}</p>
-//           <div>
-//             <p>{profileData.degree}</p>-{profileData.speciality}
-//            <button>{profileData.experience}</button>
-           
-            
-//           </div>
-//           {/* doc about */}
-//           <div>
-//             <p>About</p>
-//             <p>{profileData.about}</p>
-//           </div>
-//           <p>
-//             Appointment fees:<span>  {currency}{profileData.fee}</span>
-//           </p>
-//           <div>
-//             <p>Address</p>
-//             <p>
-//               {profileData.address.line1}
-//               <br />
-//               {profileData.address.line2},
-//               </p>
-//           </div>
-//           <div>
-//             <input type="checkbox" name='' id='' />
-//             <label htmlFor="Avalable"></label>
-//             <div>
-//               <button>Edit</button>
-//             </div>
-//           </div>
-//       </div>
-//     </div>
-//   )
-// }
-
-// export default DoctorProfile
-
-// import React, { useContext, useEffect, useState } from "react";
-// import { DoctorContext } from "../../context/DoctorContext";
-// import { AppContext } from "../../context/AppContext";
-
-// const DoctorProfile = () => {
-
-//   const { dToken, profileData, getProfileData, updateProfile } = useContext(DoctorContext);
-//   const { currency } = useContext(AppContext);
-
-//   const [isEdit, setIsEdit] = useState(false);
-//   const [fees, setFees] = useState("");
-//   const [address1, setAddress1] = useState("");
-//   const [address2, setAddress2] = useState("");
-//   const [available, setAvailable] = useState(false);
-
-//   // Load profile
-//   useEffect(() => {
-//     if (dToken) {
-//       getProfileData();
-//     }
-//   }, [dToken]);
-
-//   // Fill form when profile loads
-//   useEffect(() => {
-//     if (profileData) {
-//       setFees(profileData.fees);
-//       setAddress1(profileData.address?.line1);
-//       setAddress2(profileData.address?.line2);
-//       setAvailable(profileData.available);
-//     }
-//   }, [profileData]);
-
-//   const updateData ={
-//     adderess: profileData.address,
-//     fees: profileData.fees,
-//     available: profileData.available
-//   }
-//   const {data} = await axios.post(
-//     backendUrl + "/api/doctor/update-profile",
-//     updateData,
-//     { headers: { Authorization: `Bearer ${dToken}` } }
-//   );
-//   if (data.success) {
-//       toast.success(data.message);
-//       getProfileData();
-//     } else {
-//       toast.error(data.message);
-//     }
-//   } catch (error) {
-//     console.log(error);
-//     toast.error(error.message);
-//   }
-
-
-//   // Save profile
-//   const handleUpdate = () => {
-//     updateProfile({
-//       fees,
-//       available,
-//       address: { line1: address1, line2: address2 }
-      
-//     });
-//     setIsEdit(false);
-//   };
-
-//   if (!profileData) return <p className="m-5">Loading Profile...</p>;
-
-//   return (
-//     <div className="m-5">
-
-//       <img className="w-40 rounded bg-[#5F6FFF] " src={profileData.image} alt="" />
-
-//       <p className="text-2xl font-semibold mt-3">{profileData.name}</p>
-//       <p>{profileData.degree} - {profileData.speciality}</p>
-//       <button className="bg-[#5F6FFF] text-white px-3 py-1 rounded mt-2">
-//         {profileData.experience}
-//       </button>
-
-//       <div className="mt-4">
-//         <p className="font-semibold">About</p>
-//         <p>{profileData.about}</p>
-//       </div>
-
-//       {/* Fees */}
-//       <div className="mt-4">
-//         <p className="font-semibold">Appointment Fees</p>
-//         {isEdit ? (
-//           <input
-//             className="border p-1"
-//             value={fees}
-//             onChange={(e) => setFees(e.target.value)}
-//           />
-//         ) : (
-//           <p>{currency}{profileData.fees}</p>
-//         )}
-//       </div>
-
-//       {/* Address */}
-//       <div className="mt-4">
-//         <p className="font-semibold">Address</p>
-//         {isEdit ? (
-//           <>
-//             <input
-//               className="border p-1 block my-1"
-//               value={address1}
-//               onChange={(e) => setAddress1(e.target.value)}
-//             />
-//             <input
-//               className="border p-1 block"
-//               value={address2}
-//               onChange={(e) => setAddress2(e.target.value)}
-//             />
-//           </>
-//         ) : (
-//           <p>{profileData.address?.line1}<br />{profileData.address?.line2}</p>
-//         )}
-//       </div>
-
-//       {/* Availability */}
-//       <div className="mt-4 flex items-center gap-2">
-//         <input
-//           type="checkbox"
-//           checked={available}
-//           disabled={!isEdit}
-//           onChange={() => setAvailable(!available)}
-//         />
-//         <label>Available</label>
-//       </div>
-
-//       {/* Buttons */}
-//       <div className="mt-5">
-//         {isEdit ? (
-//           <button
-//             onClick={UpdateData}
-//             className="bg-green-500 text-white px-4 py-2 rounded"
-//           >
-//             Save
-//           </button>
-//         ) : (
-//           <button
-//             onClick={() => setIsEdit(true)}
-//             className="bg-blue-500 text-white px-4 py-2 rounded"
-//           >
-//             Edit Profile
-//           </button>
-//         )}
-//       </div>
-
-//     </div>
-//   );
-// };
-
-// export default DoctorProfile;
-
-
-
-
-// import React, { useContext, useEffect, useState } from "react";
-// import axios from "axios";
-// import { toast } from "react-toastify";
-// import { DoctorContext } from "../../context/DoctorContext";
-// import { AppContext } from "../../context/AppContext";
-
-// const DoctorProfile = () => {
-
-//   const { dToken, profileData, getProfileData } = useContext(DoctorContext);
-//   const { currency, backendUrl } = useContext(AppContext);
-
-//   const [isEdit, setIsEdit] = useState(false);
-//   const [fees, setFees] = useState("");
-//   const [address1, setAddress1] = useState("");
-//   const [address2, setAddress2] = useState("");
-//   const [available, setAvailable] = useState(false);
-
-//   // Load profile
-//   useEffect(() => {
-//     if (dToken) {
-//       getProfileData();
-//     }
-//   }, [dToken]);
-
-//   // Fill fields when profile loads
-//   useEffect(() => {
-//     if (profileData) {
-//       setFees(profileData.fees);
-//       setAddress1(profileData.address?.line1);
-//       setAddress2(profileData.address?.line2);
-//       setAvailable(profileData.available);
-//     }
-//   }, [profileData]);
-
-//   // ⭐ UPDATE PROFILE API CALL
-//   const updateDoctorProfile = async () => {
-//     try {
-//       const updateData = {
-//         fees,
-//         available,
-//         address: {
-//           line1: address1,
-//           line2: address2,
-//         },
-//       };
-
-//       const { data } = await axios.post(
-//         backendUrl + "/api/doctor/update-profile",
-//         updateData,
-//         { headers: { Authorization: `Bearer ${dToken}` } }
-//       );
-
-//       if (data.success) {
-//         toast.success(data.message);
-//         getProfileData(); // refresh profile
-//         setIsEdit(false);
-//       } else {
-//         toast.error(data.message);
-//       }
-
-//     } catch (error) {
-//       console.log(error);
-//       toast.error(error.message);
-//     }
-//   };
-
-//   if (!profileData) return <p className="m-5">Loading Profile...</p>;
-
-//   return (
-//     <div className="m-5">
-
-//       <img className="w-40 rounded bg-[#5F6FFF]" src={profileData.image} alt="" />
-
-//       <p className="text-2xl font-semibold mt-3">{profileData.name}</p>
-//       <p>{profileData.degree} - {profileData.speciality}</p>
-
-//       <button className="bg-[#5F6FFF] text-white px-3 py-1 rounded mt-2">
-//         {profileData.experience}
-//       </button>
-
-//       <div className="mt-4">
-//         <p className="font-semibold">About</p>
-//         <p>{profileData.about}</p>
-//       </div>
-
-//       {/* Fees */}
-//       <div className="mt-4">
-//         <p className="font-semibold">Appointment Fees</p>
-//         {isEdit ? (
-//           <input
-//             className="border p-1"
-//             value={fees}
-//             onChange={(e) => setFees(e.target.value)}
-//           />
-//         ) : (
-//           <p>{currency}{profileData.fees}</p>
-//         )}
-//       </div>
-
-//       {/* Address */}
-//       <div className="mt-4">
-//         <p className="font-semibold">Address</p>
-//         {isEdit ? (
-//           <>
-//             <input
-//               className="border p-1 block my-1"
-//               value={address1}
-//               onChange={(e) => setAddress1(e.target.value)}
-//             />
-//             <input
-//               className="border p-1 block"
-//               value={address2}
-//               onChange={(e) => setAddress2(e.target.value)}
-//             />
-//           </>
-//         ) : (
-//           <p>
-//             {profileData.address?.line1} <br />
-//             {profileData.address?.line2}
-//           </p>
-//         )}
-//       </div>
-
-//       {/* Availability */}
-//       <div className="mt-4 flex items-center gap-2">
-//         <input
-//           type="checkbox"
-//           checked={available}
-//           disabled={!isEdit}
-//           onChange={() => setAvailable(!available)}
-//         />
-//         <label>Available</label>
-//       </div>
-
-//       {/* Buttons */}
-//       <div className="mt-5">
-//         {isEdit ? (
-//           <button
-//             onClick={updateDoctorProfile}
-//             className="bg-green-500 text-white px-4 py-2 rounded"
-//           >
-//             Save
-//           </button>
-//         ) : (
-//           <button
-//             onClick={() => setIsEdit(true)}
-//             className="bg-blue-500 text-white px-4 py-2 rounded"
-//           >
-//             Edit Profile
-//           </button>
-//         )}
-//       </div>
-
-//     </div>
-//   );
-// };
-
-// export default DoctorProfile;
-
-
-
-
 import React, { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { DoctorContext } from "../../context/DoctorContext";
 import { AppContext } from "../../context/AppContext";
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
+import { motion } from "framer-motion";
+import { 
+  User, 
+  Award, 
+  DollarSign, 
+  MapPin, 
+  CheckSquare, 
+  Edit3, 
+  Save, 
+  X, 
+  Info,
+  Stethoscope
+} from "lucide-react";
 
 const DoctorProfile = () => {
-
-  const { dToken, profileData, getProfileData,backendUrl } = useContext(DoctorContext);
-  const { currency,  } = useContext(AppContext);
+  const { dToken, profileData, getProfileData, backendUrl } = useContext(DoctorContext);
+  const { currency } = useContext(AppContext);
 
   const [isEdit, setIsEdit] = useState(false);
   const [fees, setFees] = useState("");
   const [address1, setAddress1] = useState("");
   const [address2, setAddress2] = useState("");
   const [available, setAvailable] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  // Load profile
   useEffect(() => {
     if (dToken) {
       getProfileData();
     }
   }, [dToken]);
 
-  // Fill fields when profile loads
   useEffect(() => {
     if (profileData) {
-      setFees(profileData.fees);
-      setAddress1(profileData.address?.line1);
-      setAddress2(profileData.address?.line2);
-      setAvailable(profileData.available);
+      setFees(profileData.fees || "");
+      setAddress1(profileData.address?.line1 || "");
+      setAddress2(profileData.address?.line2 || "");
+      setAvailable(profileData.available || false);
     }
   }, [profileData]);
 
-  // ⭐ UPDATE PROFILE API CALL
   const updateDoctorProfile = async () => {
+    setLoading(true);
     try {
       const updateData = {
         fees,
@@ -423,113 +56,194 @@ const DoctorProfile = () => {
       };
 
       const { data } = await axios.post(
-        backendUrl + "/api/doctor/update-profile",
+        `${backendUrl}/api/doctor/update-profile`,
         updateData,
         { headers: { Authorization: `Bearer ${dToken}` } }
       );
 
       if (data.success) {
         toast.success(data.message);
-        getProfileData(); // refresh profile
+        await getProfileData();
         setIsEdit(false);
       } else {
         toast.error(data.message);
       }
-
     } catch (error) {
       console.log(error);
       toast.error(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (!profileData) return <p className="m-5">Loading Profile...</p>;
+  if (!profileData) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
-    <div className="m-5">
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4 }}
+      className="max-w-4xl mx-auto space-y-8 text-left"
+    >
+      {/* Header Profile Card */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left z-10 w-full">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden border-4 border-white shadow-md bg-indigo-50 flex-shrink-0">
+            <img
+              src={profileData.image}
+              alt={profileData.name}
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
 
-      <img className="w-40 rounded bg-[#5F6FFF]" src={profileData.image} alt="" />
+          <div className="space-y-1.5 flex-1">
+            <div className="flex items-center justify-center sm:justify-start gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md inline-flex items-center gap-1">
+                <Stethoscope className="w-3.5 h-3.5" />
+                {profileData.speciality}
+              </span>
+              {profileData.experience && (
+                <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md inline-flex items-center gap-1">
+                  <Award className="w-3.5 h-3.5 text-indigo-500" />
+                  {profileData.experience}
+                </span>
+              )}
+            </div>
 
-      <p className="text-2xl font-semibold mt-3">{profileData.name}</p>
-      <p>{profileData.degree} - {profileData.speciality}</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              {profileData.name}
+            </h1>
 
-      <button className="bg-[#5F6FFF] text-white px-3 py-1 rounded mt-2">
-        {profileData.experience}
-      </button>
+            <p className="text-slate-500 text-sm font-semibold">
+              {profileData.degree}
+            </p>
+          </div>
+        </div>
 
-      <div className="mt-4">
-        <p className="font-semibold">About</p>
-        <p>{profileData.about}</p>
+        {/* Action Button */}
+        <div className="z-10 flex-shrink-0 w-full sm:w-auto">
+          {isEdit ? (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={updateDoctorProfile}
+                disabled={loading}
+                className="flex-1 sm:flex-none glass-button text-white font-bold text-xs px-6 py-3 rounded-2xl flex items-center justify-center gap-2 shadow-md"
+              >
+                <Save className="w-4 h-4" />
+                <span>{loading ? "Saving..." : "Save Changes"}</span>
+              </button>
+              <button
+                onClick={() => setIsEdit(false)}
+                className="px-4 py-3 rounded-2xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setIsEdit(true)}
+              className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-6 py-3 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all"
+            >
+              <Edit3 className="w-4 h-4" />
+              <span>Edit Profile</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Fees */}
-      <div className="mt-4">
-        <p className="font-semibold">Appointment Fees</p>
-        {isEdit ? (
-          <input
-            className="border p-1"
-            value={fees}
-            onChange={(e) => setFees(e.target.value)}
-          />
-        ) : (
-          <p>{currency}{profileData.fees}</p>
-        )}
-      </div>
-
-      {/* Address */}
-      <div className="mt-4">
-        <p className="font-semibold">Address</p>
-        {isEdit ? (
-          <>
-            <input
-              className="border p-1 block my-1"
-              value={address1}
-              onChange={(e) => setAddress1(e.target.value)}
-            />
-            <input
-              className="border p-1 block"
-              value={address2}
-              onChange={(e) => setAddress2(e.target.value)}
-            />
-          </>
-        ) : (
-          <p>
-            {profileData.address?.line1} <br />
-            {profileData.address?.line2}
+      {/* Details Sections */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        {/* About Doctor */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-3 md:col-span-2">
+          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <Info className="w-4 h-4 text-indigo-600" />
+            About Medical Practice
+          </h2>
+          <p className="text-slate-600 text-sm leading-relaxed">
+            {profileData.about || "Experienced specialist offering comprehensive patient consultations."}
           </p>
-        )}
-      </div>
+        </div>
 
-      {/* Availability */}
-      <div className="mt-4 flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={available}
-          disabled={!isEdit}
-          onChange={() => setAvailable(!available)}
-        />
-        <label>Available</label>
-      </div>
+        {/* Consultation Fee */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <DollarSign className="w-4 h-4 text-indigo-600" />
+            Appointment Fee
+          </h2>
+          {isEdit ? (
+            <input
+              type="number"
+              className="w-full bg-slate-50 border border-slate-300 p-3 rounded-2xl font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              value={fees}
+              onChange={(e) => setFees(e.target.value)}
+            />
+          ) : (
+            <p className="text-2xl font-black text-slate-900 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+              {currency || "₹"}{profileData.fees}
+            </p>
+          )}
+        </div>
 
-      {/* Buttons */}
-      <div className="mt-5">
-        {isEdit ? (
-          <button
-            onClick={updateDoctorProfile}
-            className="bg-green-500 text-white px-4 py-2 rounded"
-          >
-            Save
-          </button>
-        ) : (
-          <button
-            onClick={() => setIsEdit(true)}
-            className="bg-blue-500 text-white px-4 py-2 rounded"
-          >
-            Edit Profile
-          </button>
-        )}
-      </div>
+        {/* Availability Toggle */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <CheckSquare className="w-4 h-4 text-indigo-600" />
+            Booking Availability Status
+          </h2>
+          <div className="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-100">
+            <span className="text-sm font-bold text-slate-700">Currently Accepting Appointments</span>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={available}
+                disabled={!isEdit}
+                onChange={() => setAvailable(!available)}
+                className="sr-only peer"
+              />
+              <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+        </div>
 
-    </div>
+        {/* Address Lines */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4 md:col-span-2">
+          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-indigo-600" />
+            Clinic / Hospital Address
+          </h2>
+          {isEdit ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input
+                type="text"
+                className="w-full bg-slate-50 border border-slate-300 p-3 rounded-2xl font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                value={address1}
+                onChange={(e) => setAddress1(e.target.value)}
+              />
+              <input
+                type="text"
+                className="w-full bg-slate-50 border border-slate-300 p-3 rounded-2xl font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                value={address2}
+                onChange={(e) => setAddress2(e.target.value)}
+              />
+            </div>
+          ) : (
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 font-semibold text-slate-800">
+              <p>{profileData.address?.line1 || "No street address specified"}</p>
+              <p className="text-slate-500 text-xs mt-0.5">{profileData.address?.line2}</p>
+            </div>
+          )}
+        </div>
+
+      </div>
+    </motion.div>
   );
 };
 

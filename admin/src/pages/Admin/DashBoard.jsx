@@ -1,83 +1,139 @@
-import React from 'react'
-import { AdminContext } from '../../context/AdminContext'
-import { useContext } from 'react'
-import { useEffect } from 'react'
-import { assets } from '../../assets_admin/assets'
-
+import React, { useContext, useEffect } from 'react';
+import { AdminContext } from '../../context/AdminContext';
+import { motion } from 'framer-motion';
+import { 
+  Users, 
+  Calendar, 
+  UserCheck, 
+  XCircle, 
+  Clock, 
+  ArrowUpRight 
+} from 'lucide-react';
 
 const DashBoard = () => {
-  const { getDashData, dashData, token, cancelAppointment} = useContext(AdminContext);
+  const { getDashData, dashData, token, cancelAppointment } = useContext(AdminContext);
 
   useEffect(() => {
     if (token) {
       getDashData();
     }
   }, [token]);
+
   return (
-    <div className='m-5'>
-     <div className='flex flex-wrap gap-3'>
-      <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer,hover:scale-105 transition-all'>
-        <img className='w-14' src={assets.doctor_icon} alt="" />
-        <div>
-          <p>{dashData.doctors}</p>
-          <p>Doctors</p>
-        </div>
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-8 max-w-7xl mx-auto"
+    >
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          System Overview & Metrics
+        </h1>
+        <p className="text-slate-500 text-sm mt-1">
+          Real-time analytics across doctors, patient registrations, and appointments.
+        </p>
       </div>
 
-      <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer,hover:scale-105 transition-all'>
-        <img  className='w-14'src={assets.appointment_icon} alt="" />
-        <div>
-          <p>{dashData.appointments}</p>
-          <p>Appointments</p>
-        </div>
+      {/* KPI Cards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <motion.div
+          whileHover={{ y: -4 }}
+          className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex items-center gap-5"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+            <Users className="w-7 h-7" />
+          </div>
+          <div className="text-left">
+            <p className="text-2xl font-black text-slate-900">{dashData.doctors || 0}</p>
+            <p className="text-xs font-semibold text-slate-500">Active Doctors</p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          whileHover={{ y: -4 }}
+          className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex items-center gap-5"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+            <Calendar className="w-7 h-7" />
+          </div>
+          <div className="text-left">
+            <p className="text-2xl font-black text-slate-900">{dashData.appointments || 0}</p>
+            <p className="text-xs font-semibold text-slate-500">Total Appointments</p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          whileHover={{ y: -4 }}
+          className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex items-center gap-5"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+            <UserCheck className="w-7 h-7" />
+          </div>
+          <div className="text-left">
+            <p className="text-2xl font-black text-slate-900">{dashData.patients || 0}</p>
+            <p className="text-xs font-semibold text-slate-500">Registered Patients</p>
+          </div>
+        </motion.div>
       </div>
 
-      <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer,hover:scale-105 transition-all'>
-        <img className='w-14' src={assets.patients_icon} alt="" />
-        <div>
-          <p>{dashData.patients}</p>
-          <p>Patients</p>
+      {/* Recent Bookings Activity Card */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden text-left">
+        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Clock className="w-5 h-5 text-indigo-600" />
+            <h2 className="text-lg font-bold text-slate-900">Latest Bookings</h2>
+          </div>
+          <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+            Realtime Activity
+          </span>
+        </div>
+
+        <div className="divide-y divide-slate-100">
+          {dashData?.latestAppointments?.length === 0 ? (
+            <div className="p-8 text-center text-slate-500 text-sm">No recent bookings</div>
+          ) : (
+            dashData?.latestAppointments?.map((item, index) => (
+              <div
+                key={item._id || index}
+                className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/80 transition-colors"
+              >
+                <div className="flex items-center gap-4">
+                  <img
+                    className="w-12 h-12 rounded-2xl object-cover border border-slate-200 bg-slate-100"
+                    src={item.docData?.image}
+                    alt=""
+                  />
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-sm">{item.docData?.name}</h3>
+                    <p className="text-xs text-slate-500">{item.slotDate}</p>
+                  </div>
+                </div>
+
+                <div>
+                  {item.cancelled ? (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                      <XCircle className="w-3.5 h-3.5" /> Cancelled
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => cancelAppointment(item._id)}
+                      className="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors"
+                      title="Cancel Appointment"
+                    >
+                      <XCircle className="w-5 h-5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
+    </motion.div>
+  );
+};
 
-     </div>
-     <div className='bg-white'>
-      <div className='flex items-center gap-2.5 px-4 mt-10 rounded-t border'>
-      <img src={assets.list_icon} alt="" />
-      <p className='font-semibold'>
-        Latest Booking
-      </p>
-     </div>
-     <div className='pt-4 border border-t-0'>
-      
-        {
-  dashData?.latestAppointments?.map((item,index)=>(
-    <div key={index} className='flex items-center justify-between px-4 py-2 border-b'>
-      <div className='flex items-center gap-3'>
-        <img className='w-10 rounded-full' src={item.docData?.image} alt="" />
-        <div>
-          <p>{item.docData?.name}</p>
-          <p className='text-xs text-gray-500'>{item.slotDate}</p>
-        </div>
-      </div>
-
-      {
-        item.cancelled ? 
-        <p className='text-red-400 text-xs font-medium'>Cancelled</p> :
-        <img onClick={()=>cancelAppointment(item._id)}
-          className='w-8 cursor-pointer'
-          src={assets.cancel_icon}
-          alt="cancel"
-        />
-      }
-    </div>
-  ))
-}
-
-     </div>
-     </div>
-    </div>
-  )
-}
-
-export default DashBoard
+export default DashBoard;

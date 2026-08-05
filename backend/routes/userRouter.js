@@ -1,4 +1,3 @@
-
 import express from "express";
 import {
   registerUser,
@@ -11,6 +10,8 @@ import {
   paymentRazorpay,
   verifyRazorpay
 } from "../controllers/userController.js";
+import { checkSymptoms, getSymptomHistory } from "../controllers/aiController.js";
+
 console.log("✅ userRouter loaded");
 
 import authUser from "../middlewares/authUser.js";
@@ -32,13 +33,12 @@ userRouter.post("/login", loginUser);
    PROFILE ROUTES
 ========================= */
 
-//Get user profile
+// Get user profile
 userRouter.get(
   "/get-profile",
   authUser,
   getUserProfile
 );
-  // userRouter.get("/get-profile", getUserProfile);
 
 // Update user profile (with optional image)
 userRouter.post(
@@ -58,18 +58,20 @@ userRouter.post(
   authUser,
   bookAppointment
 );
+
 // List user appointments
 userRouter.get(
   "/appointments",
   authUser,
   listAppointments
 );
+
 // Cancel appointment
- userRouter.post(
-   "/cancel-appointment",
-   authUser,
-   cancelAppointment
- );
+userRouter.post(
+  "/cancel-appointment",
+  authUser,
+  cancelAppointment
+);
 
 // Razorpay payment route
 userRouter.post(
@@ -78,5 +80,12 @@ userRouter.post(
   paymentRazorpay
 );
 
-userRouter.post('/verifyRazorpay',authUser,verifyRazorpay)
+userRouter.post('/verifyRazorpay', authUser, verifyRazorpay);
+
+/* =========================
+   AI SYMPTOM CHECKER ROUTES (Dual Support)
+========================= */
+userRouter.post("/symptom-check", authUser, checkSymptoms);
+userRouter.get("/ai-history", authUser, getSymptomHistory);
+
 export default userRouter;

@@ -10,8 +10,9 @@ export const AdminContext = createContext();
 
 const AdminContextProvider = ({ children }) => {
 
+  // Read 'aToken' from localStorage (matches Login.jsx, Navbar.jsx, and DoctorContext.jsx)
   const [token, setToken] = useState(
-    localStorage.getItem("adminToken") || ""
+    localStorage.getItem("aToken") || ""
   );
 
   const [doctors, setDoctors] = useState([]);

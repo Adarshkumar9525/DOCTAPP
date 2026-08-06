@@ -44,8 +44,8 @@ const adminDistPath = path.join(__dirname, '../admin/dist');
 app.use(express.static(frontendDistPath));
 app.use('/admin', express.static(adminDistPath));
 
-// Catch-all route for SPA - Redirects all non-API GET requests to index.html to fix 404 on page refresh
-app.get('*', (req, res) => {
+// Catch-all fallback middleware for SPA - Redirects non-API requests to index.html (Express 5 compatible)
+app.use((req, res) => {
   // Ignore API calls that reached fallback
   if (req.originalUrl.startsWith('/api')) {
     return res.status(404).json({ success: false, message: 'API Route Not Found' });

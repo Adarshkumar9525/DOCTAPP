@@ -23,13 +23,24 @@ const addDoctor = async (req, res) => {
       about
     } = req.body;
 
-    // address (safe handling)
+    // address (robust handling for objects, stringified JSON, and flattened FormData keys)
+    let addressObj = {};
+    if (typeof req.body.address === "string") {
+      try {
+        addressObj = JSON.parse(req.body.address);
+      } catch (e) {
+        addressObj = {};
+      }
+    } else if (typeof req.body.address === "object" && req.body.address !== null) {
+      addressObj = req.body.address;
+    }
+
     const address = {
-      line1: req.body["address.line1"] || "",
-      line2: req.body["address.line2"] || ""
+      line1: addressObj.line1 || req.body["address.line1"] || req.body.address1 || "",
+      line2: addressObj.line2 || req.body["address.line2"] || req.body.address2 || ""
     };
 
-    // ✅ required field validation
+    // ✅ required field validation (line2 is optional)
     if (
       !name ||
       !email ||
@@ -39,12 +50,11 @@ const addDoctor = async (req, res) => {
       !fees ||
       !degree ||
       !about ||
-      !address.line1 ||
-      !address.line2
+      !address.line1
     ) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required"
+        message: "All required fields must be filled (including Address Line 1)"
       });
     }
 
@@ -59,7 +69,7 @@ const addDoctor = async (req, res) => {
     if (existingDoctor) {
       return res.status(400).json({
         success: false,
-        message: "Doctor already exists"
+        message: "Doctor already exists with this email"
       });
     }
 

@@ -22,7 +22,7 @@ const doctorSchema = new mongoose.Schema(
 
     address: {
       line1: { type: String, required: true },
-      line2: { type: String, required: true }
+      line2: { type: String, default: "" }
     },
 
     available: { type: Boolean, default: true },

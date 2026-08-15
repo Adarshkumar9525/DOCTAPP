@@ -49,8 +49,8 @@ export const Contact = () => {
               <div className="flex items-start gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-100">
                 <MapPin className="w-5 h-5 text-indigo-500 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-slate-800">Doctapp Global Center</p>
-                  <p className="text-xs text-slate-500">54709 Willms Station, Suite 350, Washington, USA</p>
+                  <p className="font-bold text-slate-800">Harihar pur lal garh , bihar 841434</p>
+                  <p className="text-xs text-slate-500">near kalimandir in front of khedaru hotel</p>
                 </div>
               </div>
 
@@ -59,7 +59,7 @@ export const Contact = () => {
                   <Phone className="w-5 h-5 text-indigo-500 flex-shrink-0" />
                   <div>
                     <p className="text-[11px] font-bold text-slate-400 uppercase">Telephone</p>
-                    <p className="text-xs font-bold text-slate-800">(415) 555-0132</p>
+                    <p className="text-xs font-bold text-slate-800">9525302740</p>
                   </div>
                 </div>
 
@@ -67,7 +67,7 @@ export const Contact = () => {
                   <Mail className="w-5 h-5 text-indigo-500 flex-shrink-0" />
                   <div>
                     <p className="text-[11px] font-bold text-slate-400 uppercase">Support Email</p>
-                    <p className="text-xs font-bold text-slate-800">greatstackdev@gmail.com</p>
+                    <p className="text-xs font-bold text-slate-800">adarshkumar716@gmail.com</p>
                   </div>
                 </div>
               </div>

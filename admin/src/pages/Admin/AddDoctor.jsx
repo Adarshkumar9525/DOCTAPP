@@ -56,6 +56,7 @@ const AddDoctor = () => {
       formData.append("about", about);
       formData.append("address.line1", address1);
       formData.append("address.line2", address2);
+      formData.append("address", JSON.stringify({ line1: address1, line2: address2 }));
 
       const { data } = await axios.post(
         `${backendUrl}/api/admin/add-doctor`,
@@ -86,7 +87,7 @@ const AddDoctor = () => {
       }
     } catch (error) {
       console.log("Add doctor error:", error.response?.data || error.message);
-      toast.error("Failed to add doctor");
+      toast.error(error.response?.data?.message || "Failed to add doctor");
     } finally {
       setLoading(false);
     }

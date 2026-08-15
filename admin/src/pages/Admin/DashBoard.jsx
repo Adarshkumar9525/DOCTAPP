@@ -7,7 +7,8 @@ import {
   UserCheck, 
   XCircle, 
   Clock, 
-  ArrowUpRight 
+  DollarSign,
+  CheckCircle2
 } from 'lucide-react';
 
 const DashBoard = () => {
@@ -33,12 +34,12 @@ const DashBoard = () => {
           System Overview & Metrics
         </h1>
         <p className="text-slate-500 text-sm mt-1">
-          Real-time analytics across doctors, patient registrations, and appointments.
+          Real-time analytics across doctors, patient registrations, appointments, and revenue.
         </p>
       </div>
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <motion.div
           whileHover={{ y: -4 }}
           className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex items-center gap-5"
@@ -69,12 +70,25 @@ const DashBoard = () => {
           whileHover={{ y: -4 }}
           className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex items-center gap-5"
         >
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+          <div className="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
             <UserCheck className="w-7 h-7" />
           </div>
           <div className="text-left">
             <p className="text-2xl font-black text-slate-900">{dashData.patients || 0}</p>
             <p className="text-xs font-semibold text-slate-500">Registered Patients</p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          whileHover={{ y: -4 }}
+          className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex items-center gap-5"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+            <DollarSign className="w-7 h-7" />
+          </div>
+          <div className="text-left">
+            <p className="text-2xl font-black text-slate-900">₹{dashData.earnings || 0}</p>
+            <p className="text-xs font-semibold text-slate-500">Total Earnings</p>
           </div>
         </motion.div>
       </div>
@@ -108,23 +122,36 @@ const DashBoard = () => {
                   />
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm">{item.docData?.name}</h3>
-                    <p className="text-xs text-slate-500">{item.slotDate}</p>
+                    <p className="text-xs text-slate-500">{item.slotDate} | {item.slotTime}</p>
                   </div>
                 </div>
 
-                <div>
+                <div className="flex items-center gap-3">
                   {item.cancelled ? (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
                       <XCircle className="w-3.5 h-3.5" /> Cancelled
                     </span>
                   ) : (
-                    <button
-                      onClick={() => cancelAppointment(item._id)}
-                      className="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors"
-                      title="Cancel Appointment"
-                    >
-                      <XCircle className="w-5 h-5" />
-                    </button>
+                    <>
+                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
+                        (item.payment || item.Payment) 
+                          ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' 
+                          : 'bg-amber-50 text-amber-600 border border-amber-200'
+                      }`}>
+                        {(item.payment || item.Payment) ? (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Paid Online
+                          </>
+                        ) : 'Cash on Visit'}
+                      </span>
+                      <button
+                        onClick={() => cancelAppointment(item._id)}
+                        className="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors"
+                        title="Cancel Appointment"
+                      >
+                        <XCircle className="w-5 h-5" />
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

@@ -419,6 +419,7 @@ const bookAppointment = async (req, res) => {
       userData,
       docData,
       amount: docData.fees,
+      payment: false,
       Payment: false,
       date: Date.now(),
     });
@@ -523,9 +524,12 @@ const verifyRazorpay = async (req, res) => {
       return res.json({ success: false, message: "Invalid Signature" });
 
     const orderInfo = await razorpayInstance.orders.fetch(razorpay_order_id);
-    const appointmentId = orderInfo.receipt;
+    const appointmentId = req.body.appointmentId || orderInfo.receipt;
 
-    await appointmentModel.findByIdAndUpdate(appointmentId, { Payment: true });
+    await appointmentModel.findByIdAndUpdate(appointmentId, {
+      payment: true,
+      Payment: true
+    });
 
     res.json({ success: true, message: "Payment Successful 🎉" });
 

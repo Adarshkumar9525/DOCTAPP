@@ -143,7 +143,7 @@ const MyAppointment = () => {
   /* Filter logic */
   const filteredAppointments = appointments.filter((item) => {
     if (filterTab === "upcoming") return !item.cancelled && !item.isCompleted;
-    if (filterTab === "completed") return item.isCompleted || (item.payment && !item.cancelled);
+    if (filterTab === "completed") return item.isCompleted || ((item.payment || item.Payment) && !item.cancelled);
     if (filterTab === "cancelled") return item.cancelled;
     return true;
   });
@@ -267,14 +267,14 @@ const MyAppointment = () => {
 
               {/* Action Buttons Column */}
               <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                {!item.cancelled && item.payment && (
+                {!item.cancelled && (item.payment || item.Payment) && (
                   <div className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 text-sm font-bold">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                     <span>Paid</span>
                   </div>
                 )}
 
-                {!item.cancelled && !item.payment && (
+                {!item.cancelled && !(item.payment || item.Payment) && (
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}

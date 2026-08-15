@@ -249,19 +249,21 @@ const adminDashboard = async (req, res) => {
   try {
     const doctors = await doctorModel.find({});
     const users = await userModel.find({});
+    const appointments = await appointmentModel.find({}).sort({ date: -1, _id: -1 });
 
-    // ⭐ latest first + populate doctor & user
-    const appointments = await appointmentModel
-      .find({})
-      .sort({ createdAt: -1 }) 
-      .populate("docId")
-      .populate("userId");
+    let earnings = 0;
+    appointments.forEach((item) => {
+      if (item.payment || item.Payment || item.isCompleted) {
+        earnings += item.amount || 0;
+      }
+    });
 
     const dashData = {
       doctors: doctors.length,
       appointments: appointments.length,
       patients: users.length,
-      latestAppointments: appointments.slice(0, 5) // ⭐ latest 5
+      earnings,
+      latestAppointments: appointments.slice(0, 5)
     };
 
     res.json({ success: true, dashData });

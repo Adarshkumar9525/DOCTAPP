@@ -76,11 +76,11 @@ const DoctorAppointment = () => {
 
                 <div>
                   <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                    item.payment 
+                    (item.payment || item.Payment) 
                       ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' 
                       : 'bg-amber-50 text-amber-600 border border-amber-200'
                   }`}>
-                    {item.payment ? 'Online Paid' : 'Cash on Visit'}
+                    {(item.payment || item.Payment) ? 'Online Paid' : 'Cash on Visit'}
                   </span>
                 </div>
 

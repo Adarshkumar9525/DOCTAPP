@@ -384,6 +384,7 @@ const appointmentcomplete = async (req, res) => {
     if (appointment.docId.toString() !== req.docId)
       return res.json({ success: false, message: "Not Authorized" });
 
+    appointment.isCompleted = true;
     appointment.status = "completed";
     await appointment.save();
 
@@ -408,6 +409,7 @@ const appointmentcancel = async (req, res) => {
     if (appointment.docId.toString() !== req.docId)
       return res.json({ success: false, message: "Not Authorized" });
 
+    appointment.cancelled = true;
     appointment.status = "cancelled";
     await appointment.save();
 
@@ -423,21 +425,25 @@ const appointmentcancel = async (req, res) => {
 ===================================================== */
 const doctorDashboard = async (req, res) => {
   try {
-    const appointments = await appointmentModel.find({ docId: req.docId }) || [];
+    const appointments = (await appointmentModel.find({ docId: req.docId })) || [];
 
     let earnings = 0;
     let patients = [];
 
     appointments.forEach((item) => {
-      if (item.status === "completed") earnings += item.amount;
-      if (!patients.includes(item.userId)) patients.push(item.userId);
+      if (item.isCompleted || item.payment || item.Payment || item.status === "completed") {
+        earnings += item.amount || 0;
+      }
+      if (item.userId && !patients.includes(item.userId.toString())) {
+        patients.push(item.userId.toString());
+      }
     });
 
     const dashData = {
       earnings,
       patients: patients.length,
       appointments: appointments.length,
-      latestAppointments: appointments.reverse().slice(0, 5),
+      latestAppointments: [...appointments].reverse().slice(0, 5),
     };
 
     res.json({ success: true, dashData });

@@ -8,11 +8,12 @@ const appointmentSchema = new mongoose.Schema(
     slotTime: {type: String, required: true},
     userData: {type: Object, required: true},
     docData: {type: Object, required: true},
-   amount: {type: Number, required: true},
-   date: {type: String, required: true},
-   cancelled: {type: Boolean, default: false},
-   Payment: {type: Boolean, required: false},
-   isCompleted: {type: Boolean, default: false},
+    amount: {type: Number, required: true},
+    date: {type: String, required: true},
+    cancelled: {type: Boolean, default: false},
+    payment: {type: Boolean, default: false},
+    Payment: {type: Boolean, default: false},
+    isCompleted: {type: Boolean, default: false},
   },
  
 );

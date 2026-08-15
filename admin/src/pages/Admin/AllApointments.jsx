@@ -101,9 +101,18 @@ const AllApointments = () => {
                   </div>
                 </div>
 
-                <p className="font-extrabold text-slate-900 text-sm">
-                  {currency || "₹"}{item.amount}
-                </p>
+                <div>
+                  <p className="font-extrabold text-slate-900 text-sm">
+                    {currency || "₹"}{item.amount}
+                  </p>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold mt-0.5 ${
+                    (item.payment || item.Payment)
+                      ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                      : 'bg-amber-50 text-amber-600 border border-amber-200'
+                  }`}>
+                    {(item.payment || item.Payment) ? 'Paid Online' : 'Cash on Visit'}
+                  </span>
+                </div>
 
                 {/* Action */}
                 <div className="sm:text-right w-full sm:w-auto">

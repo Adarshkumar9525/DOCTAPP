@@ -1,3 +1,7 @@
+// ==========================================
+// User / Patient Route Definitions (userRouter.js)
+// ==========================================
+
 import express from "express";
 import {
   registerUser,
@@ -12,80 +16,83 @@ import {
 } from "../controllers/userController.js";
 import { checkSymptoms, getSymptomHistory } from "../controllers/aiController.js";
 
-console.log("✅ userRouter loaded");
-
 import authUser from "../middlewares/authUser.js";
 import upload from "../middlewares/multer.js";
 
 const userRouter = express.Router();
 
-/* =========================
-   AUTH ROUTES
-========================= */
+// ------------------------------------------
+// AUTHENTICATION ROUTES (Public)
+// ------------------------------------------
 
-// Register user
+// Register new patient account
 userRouter.post("/register", registerUser);
 
-// Login user
+// Patient authentication login
 userRouter.post("/login", loginUser);
 
-/* =========================
-   PROFILE ROUTES
-========================= */
+// ------------------------------------------
+// PROFILE ROUTES (Protected - authUser)
+// ------------------------------------------
 
-// Get user profile
+// Fetch logged-in user profile details
 userRouter.get(
   "/get-profile",
   authUser,
   getUserProfile
 );
 
-// Update user profile (with optional image)
+// Update patient profile info with optional profile picture upload
 userRouter.post(
   "/update-profile",
   authUser,
-  upload.single("image"), // image field name must be "image"
+  upload.single("image"), // Multer processes 'image' file field
   updateUserProfile
 );
 
-/* =========================
-   APPOINTMENT ROUTES
-========================= */
+// ------------------------------------------
+// APPOINTMENT ROUTES (Protected - authUser)
+// ------------------------------------------
 
-// Book appointment
+// Book appointment with a doctor
 userRouter.post(
   "/book-appointment",
   authUser,
   bookAppointment
 );
 
-// List user appointments
+// Get list of all appointments for logged-in patient
 userRouter.get(
   "/appointments",
   authUser,
   listAppointments
 );
 
-// Cancel appointment
+// Cancel an existing appointment
 userRouter.post(
   "/cancel-appointment",
   authUser,
   cancelAppointment
 );
 
-// Razorpay payment route
+// Create Razorpay payment order
 userRouter.post(
   "/payment-razorpay",
   authUser,
   paymentRazorpay
 );
 
+// Verify Razorpay payment HMAC signature
 userRouter.post('/verifyRazorpay', authUser, verifyRazorpay);
 
-/* =========================
-   AI SYMPTOM CHECKER ROUTES (Dual Support)
-========================= */
+// ------------------------------------------
+// AI SYMPTOM CHECKER ROUTES (Protected - authUser)
+// ------------------------------------------
+
+// Process patient symptom evaluation using AI
 userRouter.post("/symptom-check", authUser, checkSymptoms);
+
+// Retrieve previous symptom assessment history
 userRouter.get("/ai-history", authUser, getSymptomHistory);
 
 export default userRouter;

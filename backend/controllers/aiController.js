@@ -1,3 +1,8 @@
+// ==========================================
+// AI Symptom Assessment Controller (aiController.js)
+// Handles natural-language symptom evaluation using Google Gemini LLM & retrieves search history.
+// ==========================================
+
 import { analyzeSymptomsWithGemini } from "../services/geminiService.js";
 import symptomHistoryModel from "../models/symptomHistoryModel.js";
 
@@ -11,7 +16,7 @@ export const checkSymptoms = async (req, res) => {
     const { symptoms } = req.body;
     const userId = req.userId;
 
-    // 1. Validation: Empty input
+    // Step 1: Validation - Check for empty or non-string input
     if (!symptoms || typeof symptoms !== "string" || !symptoms.trim()) {
       return res.status(400).json({
         success: false,
@@ -21,7 +26,7 @@ export const checkSymptoms = async (req, res) => {
 
     const trimmedSymptoms = symptoms.trim();
 
-    // 2. Validation: Minimum & Maximum symptom length
+    // Step 2: Validation - Enforce minimum and maximum character length limits
     if (trimmedSymptoms.length < 5) {
       return res.status(400).json({
         success: false,
@@ -36,10 +41,10 @@ export const checkSymptoms = async (req, res) => {
       });
     }
 
-    // 3. Call Gemini AI Service
+    // Step 3: Invoke Google Gemini AI Service Engine
     const analysis = await analyzeSymptomsWithGemini(trimmedSymptoms);
 
-    // 4. Save to Database (if userId is available)
+    // Step 4: Persist assessment result to MongoDB history if user is authenticated
     if (userId) {
       const historyEntry = new symptomHistoryModel({
         userId,
@@ -50,7 +55,7 @@ export const checkSymptoms = async (req, res) => {
       await historyEntry.save();
     }
 
-    // 5. Return Clean JSON Response
+    // Step 5: Return structured JSON assessment
     return res.status(200).json({
       success: true,
       analysis
@@ -66,7 +71,7 @@ export const checkSymptoms = async (req, res) => {
 };
 
 /**
- * Controller to fetch user's previous symptom search history.
+ * Controller to fetch user's previous symptom assessment search history.
  * Route: GET /api/ai/history
  * Access: Private (authUser)
  */
@@ -77,6 +82,7 @@ export const getSymptomHistory = async (req, res) => {
       return res.status(401).json({ success: false, message: "User authentication required." });
     }
 
+    // Fetch latest 10 symptom history entries sorted by date descending
     const history = await symptomHistoryModel
       .find({ userId })
       .sort({ date: -1 })

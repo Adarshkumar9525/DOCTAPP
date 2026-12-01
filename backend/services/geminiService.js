@@ -1,8 +1,14 @@
+// ==========================================
+// Google Gemini AI Service Engine (geminiService.js)
+// Implements 3-layer execution pipeline (Direct REST -> SDK -> Heuristic Local Fallback) & Prompt Injection Guardrails.
+// ==========================================
+
 import { GoogleGenAI } from '@google/genai';
 import axios from 'axios';
 
 /**
  * Sanitizes and validates the GEMINI_API_KEY environment variable.
+ * @returns {string|null} Clean API key or null if missing/placeholder.
  */
 const getCleanApiKey = () => {
   const rawKey = process.env.GEMINI_API_KEY;
@@ -29,6 +35,7 @@ const getCleanApiKey = () => {
 
 /**
  * System Medical Persona & Guardrails Prompt
+ * Enforces structured JSON output format and clinical boundaries.
  */
 const SYSTEM_MEDICAL_PROMPT = `
 You are a licensed medical triage assistant AI for a digital healthcare platform.
@@ -53,7 +60,10 @@ JSON RESPONSE FORMAT REQUIREMENT:
 `;
 
 /**
- * Smart medical triage fallback algorithm when external API key is invalid or unavailable.
+ * Layer 3: Local Heuristic Clinical Triage Fallback Engine
+ * Provides deterministic symptom triage when external Gemini API is unreachable.
+ * @param {string} symptomsText - User reported symptoms
+ * @returns {Object} Structured medical assessment JSON
  */
 const generateFallbackTriage = (symptomsText) => {
   const text = symptomsText.toLowerCase();
@@ -72,6 +82,7 @@ const generateFallbackTriage = (symptomsText) => {
     "Sudden weakness, confusion, or severe dizziness"
   ];
 
+  // Heuristic clinical rule matching
   if (text.includes("chest pain") || text.includes("shortness of breath") || text.includes("heart") || text.includes("breath")) {
     recommendedDoctor = "Cardiologist";
     urgency = "High";
@@ -115,14 +126,15 @@ const generateFallbackTriage = (symptomsText) => {
 };
 
 /**
- * Analyzes patient symptoms using Google Gemini API with support for AQ... keys and fallback.
+ * Main Analysis Function: Evaluates patient symptoms using 3-layer execution strategy with fallback logic.
  * @param {string} symptomsText - User submitted symptom description.
- * @returns {Promise<Object>} Formatted medical assessment JSON.
+ * @returns {Promise<Object>} Formatted medical assessment JSON object.
  */
 export const analyzeSymptomsWithGemini = async (symptomsText) => {
   try {
     const apiKey = getCleanApiKey();
 
+    // If API key is invalid/missing, execute Layer 3 Local Fallback Engine immediately
     if (!apiKey) {
       console.warn("GEMINI_API_KEY missing from environment. Using smart clinical triage fallback.");
       return generateFallbackTriage(symptomsText);
@@ -140,6 +152,7 @@ export const analyzeSymptomsWithGemini = async (symptomsText) => {
       'system prompt'
     ];
 
+    // Screen for adversarial input patterns
     const containsInjection = injectionPatterns.some((pattern) => promptLower.includes(pattern));
     if (containsInjection) {
       return {
@@ -153,7 +166,7 @@ export const analyzeSymptomsWithGemini = async (symptomsText) => {
       };
     }
 
-    // Valid working Gemini models for AQ keys
+    // Candidate Gemini model hierarchy
     const candidateModels = [
       'gemini-flash-lite-latest',
       'gemini-flash-latest',
@@ -163,7 +176,7 @@ export const analyzeSymptomsWithGemini = async (symptomsText) => {
 
     let rawText = null;
 
-    // Try direct REST API first (fastest and handles AQ keys perfectly)
+    // Layer 1: Try direct REST API execution first
     for (const modelName of candidateModels) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
@@ -189,7 +202,7 @@ export const analyzeSymptomsWithGemini = async (symptomsText) => {
       }
     }
 
-    // Fallback to official SDK if REST call didn't get text
+    // Layer 2: Fallback to official Google GenAI SDK if direct REST failed
     if (!rawText) {
       try {
         const ai = new GoogleGenAI({ apiKey });
@@ -220,12 +233,13 @@ export const analyzeSymptomsWithGemini = async (symptomsText) => {
       }
     }
 
+    // Layer 3: Fallback to Local Heuristic Engine if all external API attempts failed
     if (!rawText) {
       console.warn("Gemini API call failed across all candidate models. Falling back to clinical triage engine.");
       return generateFallbackTriage(symptomsText);
     }
 
-    // Clean and parse JSON output
+    // Clean Markdown code block fences from JSON string if present
     let cleanJsonStr = rawText.trim();
     if (cleanJsonStr.startsWith('```json')) {
       cleanJsonStr = cleanJsonStr.replace(/^```json\s*/, '').replace(/\s*```$/, '');
@@ -233,6 +247,7 @@ export const analyzeSymptomsWithGemini = async (symptomsText) => {
       cleanJsonStr = cleanJsonStr.replace(/^```\s*/, '').replace(/\s*```$/, '');
     }
 
+    // Parse clean JSON output
     const parsedData = JSON.parse(cleanJsonStr);
 
     return {
@@ -247,6 +262,7 @@ export const analyzeSymptomsWithGemini = async (symptomsText) => {
 
   } catch (error) {
     console.error("Gemini AI Analysis Error:", error.message || error);
+    // Execute Layer 3 Fallback Engine on unexpected exception
     return generateFallbackTriage(symptomsText);
   }
 };

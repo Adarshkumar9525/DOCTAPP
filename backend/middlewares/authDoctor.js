@@ -1,39 +1,21 @@
-// import jwt from "jsonwebtoken";
-
-// const authDoctor = async (req, res, next) => {
-//   try {
-//     const authHeader = req.headers.authorization;
-
-//     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-//       return res.json({
-//         success: false,
-//         message: "Doctor not authorized",
-//       });
-//     }
-
-//     const token = authHeader.split(" ")[1];
-//     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-//     req.docId = decoded.id; // ⭐ doctor id
-
-//     next();
-//   } catch (error) {
-//     return res.json({
-//       success: false,
-//       message: "Invalid Doctor Token",
-//     });
-//   }
-// };
-
-// export default authDoctor;
+// ==========================================
+// Doctor Authentication Middleware (authDoctor.js)
+// ==========================================
 
 import jwt from "jsonwebtoken";
 
+/**
+ * Authentication Middleware for Doctor Panel endpoints.
+ * 1. Validates presence of Bearer JWT token in Authorization header.
+ * 2. Verifies token validity using JWT_SECRET.
+ * 3. Attaches decoded doctor `docId` to Express request object (`req.docId`).
+ */
 const authDoctor = async (req, res, next) => {
   try {
+    // Extract Authorization header
     const authHeader = req.headers.authorization;
 
-    // header check
+    // Reject request if header is absent or invalid format
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.json({
         success: false,
@@ -41,15 +23,16 @@ const authDoctor = async (req, res, next) => {
       });
     }
 
-    // token extract
+    // Extract raw JWT token string
     const token = authHeader.split(" ")[1];
 
-    // token verify
+    // Verify token using application secret
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // ⭐ doctor id attach to request
+    // Attach decoded doctor ID to request object for doctor controllers
     req.docId = decoded.id;
 
+    // Handover execution to next handler
     next();
   } catch (error) {
     return res.json({

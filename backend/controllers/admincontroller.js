@@ -1,3 +1,7 @@
+// ==========================================
+// Admin Controller Logic (admincontroller.js)
+// Handles admin login, doctor registration, system-wide appointment management, & admin dashboard metrics.
+// ==========================================
 
 import validator from "validator";
 import bcrypt from "bcryptjs";
@@ -7,9 +11,10 @@ import jwt from "jsonwebtoken";
 import appointmentModel from "../models/appointmentModel.js";
 import userModel from "../models/userModel.js";
 
-/* =========================
+/* =========================================
    ADD DOCTOR
-========================= */
+   POST /api/admin/add-doctor
+========================================= */
 const addDoctor = async (req, res) => {
   try {
     const {
@@ -23,7 +28,7 @@ const addDoctor = async (req, res) => {
       about
     } = req.body;
 
-    // address (robust handling for objects, stringified JSON, and flattened FormData keys)
+    // Parse address structure safely from JSON or form payload
     let addressObj = {};
     if (typeof req.body.address === "string") {
       try {
@@ -40,7 +45,7 @@ const addDoctor = async (req, res) => {
       line2: addressObj.line2 || req.body["address.line2"] || req.body.address2 || ""
     };
 
-    // ✅ required field validation (line2 is optional)
+    // Required fields validation
     if (
       !name ||
       !email ||
@@ -58,6 +63,7 @@ const addDoctor = async (req, res) => {
       });
     }
 
+    // Email format validation
     if (!validator.isEmail(email)) {
       return res.status(400).json({
         success: false,
@@ -65,6 +71,7 @@ const addDoctor = async (req, res) => {
       });
     }
 
+    // Check for existing doctor with same email
     const existingDoctor = await doctorModel.findOne({ email });
     if (existingDoctor) {
       return res.status(400).json({
@@ -73,6 +80,7 @@ const addDoctor = async (req, res) => {
       });
     }
 
+    // Require doctor image file upload
     if (!req.file) {
       return res.status(400).json({
         success: false,
@@ -80,14 +88,15 @@ const addDoctor = async (req, res) => {
       });
     }
 
-    // hash password
+    // Encrypt doctor password using bcrypt
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // upload image to cloudinary
+    // Upload doctor photo to Cloudinary cloud storage
     const imageUpload = await cloudinary.uploader.upload(req.file.path, {
       resource_type: "image"
     });
 
+    // Create doctor record in MongoDB
     const newDoctor = await doctorModel.create({
       name,
       email,
@@ -117,34 +126,29 @@ const addDoctor = async (req, res) => {
   }
 };
 
-/* =========================
+/* =========================================
    ADMIN LOGIN
-========================= */
+   POST /api/admin/login-admin
+========================================= */
 const loginAdmin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    // Validate credentials against environment variables
     if (
       email === process.env.ADMIN_EMAIL &&
       password === process.env.ADMIN_PASSWORD
     ) {
-      // const token = jwt.sign(
-      //   { email ,
-      //     role: "admin"
-      //   },
-      //   process.env.JWT_SECRET,
-      //   { expiresIn: "1d" }
-      // );
+      // Generate Admin JWT token carrying explicit role claim
       const token = jwt.sign(
-  {
-    id: "admin123",      // ⭐ ADD THIS (IMPORTANT)
-    email,
-    role: "admin"
-  },
-  process.env.JWT_SECRET,
-  { expiresIn: "1d" }
-);
-
+        {
+          id: "admin123",
+          email,
+          role: "admin" // Critical role claim for authAdmin middleware
+        },
+        process.env.JWT_SECRET,
+        { expiresIn: "1d" }
+      );
 
       return res.json({
         success: true,
@@ -167,9 +171,10 @@ const loginAdmin = async (req, res) => {
   }
 };
 
-/* =========================
-   GET ALL DOCTORS (ADMIN)
-========================= */
+/* =========================================
+   GET ALL DOCTORS (ADMIN SIDE)
+   POST /api/admin/all-doctors
+========================================= */
 const allDoctors = async (req, res) => {
   try {
     const doctors = await doctorModel
@@ -189,27 +194,33 @@ const allDoctors = async (req, res) => {
   }
 };
 
-//api to get all doctors
+/* =========================================
+   GET ALL APPOINTMENTS (ADMIN SIDE)
+   GET /api/admin/appointments
+========================================= */
 const appointmentsAdmin = async (req, res) => {
-  try{
-    const appointments = await appointmentModel.find({})
-    res.json({success: true, appointments})
-  }catch(error){
-   res.json({success: false, message: error.message})
+  try {
+    const appointments = await appointmentModel.find({});
+    res.json({ success: true, appointments });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
   }
-}
+};
 
-//api for appointment cancel
-
+/* =========================================
+   CANCEL APPOINTMENT (ADMIN SIDE)
+   POST /api/admin/cancel-appointment
+========================================= */
 const appointmentCancel = async (req, res) => {
   try {
-    
     const { appointmentId } = req.body;
 
     const appointmentData = await appointmentModel.findById(appointmentId);
    
+    // Mark appointment as cancelled
     await appointmentModel.findByIdAndUpdate(appointmentId, { cancelled: true });
 
+    // Release doctor's slot in slots_booked object
     const { docId, slotDate, slotTime } = appointmentData;
     const doctorData = await doctorModel.findById(docId);
 
@@ -226,25 +237,10 @@ const appointmentCancel = async (req, res) => {
   }
 };
 
-//api to get dashboard data for admin pannel
-
-// const adminDashboard = async (req,res) =>{
-//   try{
-//     const doctors =await doctorModel.find({})
-//     const users =await userModel.find({})
-//     const appointments = await appointmentModel.find({});
-//     const dashData = {
-//       doctors : doctors.length,
-//       appointments : appointments.length,
-//       patients : users.length,
-//       latestAppointments : appointments.reverse().slice(0,-5)
-//     }
-//     res.json({success: true, dashData})
-//   }catch(error){
-//     console.log(error)
-//     res.json({success: false, message: error.message})
-//   }
-//   }
+/* =========================================
+   GET ADMIN DASHBOARD METRICS
+   GET /api/admin/dashboard
+========================================= */
 const adminDashboard = async (req, res) => {
   try {
     const doctors = await doctorModel.find({});
@@ -252,6 +248,7 @@ const adminDashboard = async (req, res) => {
     const appointments = await appointmentModel.find({}).sort({ date: -1, _id: -1 });
 
     let earnings = 0;
+    // Calculate total platform revenue from completed/paid bookings
     appointments.forEach((item) => {
       if (item.payment || item.Payment || item.isCompleted) {
         earnings += item.amount || 0;
@@ -263,7 +260,7 @@ const adminDashboard = async (req, res) => {
       appointments: appointments.length,
       patients: users.length,
       earnings,
-      latestAppointments: appointments.slice(0, 5)
+      latestAppointments: appointments.slice(0, 5) // Recent 5 appointments
     };
 
     res.json({ success: true, dashData });
@@ -274,6 +271,4 @@ const adminDashboard = async (req, res) => {
   }
 };
 
-
-
-export { addDoctor, loginAdmin, allDoctors, appointmentsAdmin, appointmentCancel , adminDashboard};
+export { addDoctor, loginAdmin, allDoctors, appointmentsAdmin, appointmentCancel, adminDashboard };

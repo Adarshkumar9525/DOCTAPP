@@ -1,57 +1,76 @@
+// ==========================================
+// DoctApp Backend Main Entry Point (server.js)
+// ==========================================
+
 import express from 'express';
 import cors from 'cors';
-import 'dotenv/config';
+import 'dotenv/config'; // Automatically loads environment variables from .env file
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+// Import Configuration Files
 import connectDB from './config/mongodb.js';
 import connectCloudinary from './config/cloudinary.js';
+
+// Import Route Handlers
 import adminRouter from './routes/adminRouter.js';
 import doctorRouter from "./routes/doctorRouter.js";
 import userRouter from './routes/userRouter.js';
 import aiRouter from './routes/aiRoutes.js';
 
+// Construct __filename and __dirname equivalent for ES Modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-console.log("JWT_SECRET =", process.env.JWT_SECRET);
-
+// Initialize Express Application
 const app = express();
 const port = process.env.PORT || 4000;
 
-// Connect Database and Cloudinary
+// Initialize Database Connection and Cloudinary Media Service
 connectDB();
 connectCloudinary();
 
-// Middlewares
+// ------------------------------------------
+// Core Middlewares Configuration
+// ------------------------------------------
+
+// Middleware to parse incoming JSON payloads in request body
 app.use(express.json());
+
+// Middleware to enable Cross-Origin Resource Sharing (CORS)
 app.use(cors());
 
-// API routes (Must take precedence over static/fallback routes)
-app.use('/api/admin', adminRouter);
-app.use('/api/doctor', doctorRouter);
-app.use('/api/user', userRouter);
-app.use('/api/ai', aiRouter);
+// ------------------------------------------
+// API Route Handlers Mounting
+// ------------------------------------------
+app.use('/api/admin', adminRouter);   // Admin routes (/api/admin/...)
+app.use('/api/doctor', doctorRouter); // Doctor routes (/api/doctor/...)
+app.use('/api/user', userRouter);     // User routes (/api/user/...)
+app.use('/api/ai', aiRouter);         // AI Symptom Checker routes (/api/ai/...)
 
-// Root Health Check Route
+// Root Health Check Route to test backend server status
 app.get('/api-status', (req, res) => {
   res.send('API is working smoothly...');
 });
 
-// Serve Static Frontend / Admin assets if deployed as a unified Node service
+// ------------------------------------------
+// Static Files & Single Page App (SPA) Serving
+// ------------------------------------------
 const frontendDistPath = path.join(__dirname, '../frontend/dist');
 const adminDistPath = path.join(__dirname, '../admin/dist');
 
+// Serve static assets from built frontend and admin dist folders
 app.use(express.static(frontendDistPath));
 app.use('/admin', express.static(adminDistPath));
 
-// Catch-all fallback middleware for SPA - Redirects non-API requests to index.html (Express 5 compatible)
+// Catch-all Fallback Middleware for Client-Side Routing (SPA Support)
 app.use((req, res) => {
-  // Ignore API calls that reached fallback
+  // Return 404 JSON for non-existing API endpoints
   if (req.originalUrl.startsWith('/api')) {
     return res.status(404).json({ success: false, message: 'API Route Not Found' });
   }
 
-  // If request starts with /admin, serve admin index.html if available
+  // Serve Admin SPA index.html for /admin routes
   if (req.originalUrl.startsWith('/admin') && path.extname(req.path) === '') {
     const adminIndexPath = path.join(adminDistPath, 'index.html');
     return res.sendFile(adminIndexPath, (err) => {
@@ -63,7 +82,7 @@ app.use((req, res) => {
     });
   }
 
-  // Serve frontend index.html for all other routes
+  // Serve Frontend SPA index.html for all other routes
   res.sendFile(path.join(frontendDistPath, 'index.html'), (err) => {
     if (err) {
       res.send('API working...');
@@ -71,7 +90,9 @@ app.use((req, res) => {
   });
 });
 
-// Start server
+// ------------------------------------------
+// Start HTTP Server
+// ------------------------------------------
 app.listen(port, () => {
-  console.log(`Server started on port ${port}`);
+  console.log(`Server started successfully on port ${port}`);
 });

@@ -1,57 +1,21 @@
-
-
-// import jwt from "jsonwebtoken";
-
-
-
-// const authAdmin = (req, res, next) => {
-//   try {
-//     const authHeader = req.headers.authorization;
-
-//     // 1. Check header exists
-//     if (!authHeader) {
-//       return res
-//         .status(401)
-//         .json({ success: false, message: "Authorization header missing" });
-//     }
-
-//     // 2. Extract token
-//     const token = authHeader.split(" ")[1];
-//     if (!token) {
-//       return res
-//         .status(401)
-//         .json({ success: false, message: "Token missing or invalid format" });
-//     }
-
-//     // 3. Verify token
-//     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-//     // 4. Verify admin
-//     if (decoded.email !== process.env.ADMIN_EMAIL) {
-//       return res
-//         .status(403)
-//         .json({ success: false, message: "Not authorized as admin" });
-//     }
-
-//     req.admin = decoded;
-//     next();
-//   } catch (error) {
-//     console.log("Admin Auth Error:", error.message);
-//     return res
-//       .status(401)
-//       .json({ success: false, message: "Admin authentication failed" });
-//   }
-// };
-
-// export default authAdmin;
-
+// ==========================================
+// Admin Authentication & Authorization Middleware (autthAdmin.js)
+// ==========================================
 
 import jwt from "jsonwebtoken";
 
+/**
+ * Authentication Middleware for Admin Panel endpoints.
+ * 1. Checks for Authorization header formatted as "Bearer <token>".
+ * 2. Verifies token and explicitly checks for `decoded.role === "admin"`.
+ * 3. Prevents privilege escalation by non-admin users.
+ */
 const authAdmin = (req, res, next) => {
   try {
+    // Extract Authorization header
     const authHeader = req.headers.authorization;
 
+    // Return 401 Unauthorized if header missing or unformatted
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
@@ -59,11 +23,13 @@ const authAdmin = (req, res, next) => {
       });
     }
 
+    // Extract JWT token string
     const token = authHeader.split(" ")[1];
 
+    // Verify token payload
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // ⭐ THIS IS THE REAL ADMIN CHECK
+    // Explicit Role-Based Authorization Check
     if (decoded.role !== "admin") {
       return res.status(403).json({
         success: false,
@@ -71,7 +37,10 @@ const authAdmin = (req, res, next) => {
       });
     }
 
-    req.adminId = decoded.id; // optional
+    // Attach admin identifier to request
+    req.adminId = decoded.id;
+    
+    // Proceed to controller
     next();
 
   } catch (error) {
